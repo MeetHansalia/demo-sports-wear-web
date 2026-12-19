@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --wf-bg: #ffffff;
+  --wf-surface: #f7f6f3;
+  --wf-surface-muted: #eeece7;
+  --wf-ink: #111111;
+  --wf-ink-secondary: #2c2b28;
+  --wf-muted: #6b6862;
+  --wf-subtle: #99958e;
+  --wf-border: #e5e2dc;
+  --wf-border-strong: #cfc9bf;
+  --wf-espresso: #3b312b;
+  --wf-sage: #4a5a4e;
+  --wf-slate: #4d5e6b;
+  --wf-amber: #9e6b34;
+  --wf-rust: #8f3932;
+}
+
+@theme inline {
+  --color-background: var(--wf-bg);
+  --color-foreground: var(--wf-ink);
+  --color-surface: var(--wf-surface);
+  --color-surface-muted: var(--wf-surface-muted);
+  --color-ink: var(--wf-ink);
+  --color-ink-secondary: var(--wf-ink-secondary);
+  --color-muted: var(--wf-muted);
+  --color-subtle: var(--wf-subtle);
+  --color-line: var(--wf-border);
+  --color-line-strong: var(--wf-border-strong);
+  --color-espresso: var(--wf-espresso);
+  --color-sage: var(--wf-sage);
+  --color-slate-fit: var(--wf-slate);
+  --color-amber-fit: var(--wf-amber);
+  --color-rust: var(--wf-rust);
+
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-editorial: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--wf-bg);
+  color: var(--wf-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cfc9bf;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #99958e;
+}
+
+.wf-kicker {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.wf-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .wf-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wf-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
