@@ -4,6 +4,7 @@ import type {
   FittingRecommendationRequest,
   FittingRecommendationResponse,
   GarmentFitProfile,
+  TryOnEngineStatus,
   VirtualTryOnStatus,
 } from "@/types/api";
 
@@ -55,19 +56,51 @@ export const fittingService = {
     );
   },
 
+  getTryOnEngine() {
+    return apiRequestWithAdapter<TryOnEngineStatus>(
+      "/fitting/try-on-engine",
+      { method: "GET", timeoutMs: 8000 },
+      () => ({
+        ready: false,
+        loading: false,
+        device: "offline",
+        cuda: false,
+        message:
+          "Local FASHN VTON v1.5 is unavailable in preview mode. Start Express and tryon-service to generate a real try-on image.",
+      }),
+    );
+  },
+
   /**
-   * Integration point for FASHN AI virtual try-on.
-   * Never produces fake AI-generated imagery.
+   * Self-hosted FASHN VTON v1.5. Never produces fake AI-generated imagery.
    */
-  requestVirtualTryOn(payload: { productId: string; variantId?: string }) {
+  requestVirtualTryOn(payload: { productId: string; variantId?: string; personPhoto: File; consent: boolean }) {
+    const body = new FormData();
+    body.append("productId", payload.productId);
+    if (payload.variantId) body.append("variantId", payload.variantId);
+    body.append("personPhoto", payload.personPhoto);
+    body.append("consent", payload.consent ? "true" : "false");
     return apiRequestWithAdapter<VirtualTryOnStatus>(
       "/fitting/virtual-try-on",
-      { method: "POST", body: payload },
+      { method: "POST", body, timeoutMs: 30000 },
       () => ({
         status: "integration_pending",
-        provider: "FASHN AI",
+        provider: "FASHN VTON v1.5",
         message:
-          "FASHN AI virtual try-on endpoint is ready for backend webhook connection. No synthetic preview image is generated in local mode.",
+          "Local FASHN VTON is ready for the Express backend. No synthetic preview image is generated in local adapter mode.",
+      }),
+    );
+  },
+
+  getVirtualTryOn(jobId: string) {
+    return apiRequestWithAdapter<VirtualTryOnStatus>(
+      `/fitting/virtual-try-on/${encodeURIComponent(jobId)}`,
+      { method: "GET", timeoutMs: 8000 },
+      () => ({
+        jobId,
+        status: "integration_pending",
+        provider: "FASHN VTON v1.5",
+        message: "Preview adapter does not poll a live try-on job.",
       }),
     );
   },

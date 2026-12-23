@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -13,7 +14,18 @@ import {
   Upload,
 } from "lucide-react";
 import { Button } from "@/components/common/Button";
-import { BodyFitIllustration } from "@/components/fitting/BodyFitIllustration";
+import { Modal } from "@/components/common/Modal";
+const FitModel3D = dynamic(
+  () => import("@/components/fitting/RealisticFitModel").then((mod) => mod.RealisticFitModel),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[520px] w-full bg-[#f5f3ef] text-[11px] text-[#6b6862] flex items-center justify-center">
+        Loading fit model
+      </div>
+    ),
+  },
+);
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import { accountService } from "@/services/account.service";
@@ -25,6 +37,7 @@ import type {
   GarmentSize,
   MeasurementUnit,
   PreferredFit,
+  TryOnEngineStatus,
   VirtualTryOnStatus,
   ZoneFitResult,
 } from "@/types/api";
@@ -33,7 +46,10 @@ import {
   cn,
   FIT_STATUS_META,
   inToCm,
+  resolveBackendMediaUrl,
 } from "@/utils/format";
+
+const TRYON_JOB_STORAGE_KEY = "wefive-tryon-job";
 
 const DEFAULT_MEASUREMENTS_CM: BodyMeasurements = {
   height: 175,
@@ -59,14 +75,22 @@ export function AiSizeAssistantView() {
   const [inspectedSize, setInspectedSize] = useState<GarmentSize>("M");
   const [compareSize, setCompareSize] = useState<GarmentSize | null>(null);
   const [activeZone, setActiveZone] = useState<ZoneFitResult["zone"] | null>(null);
+  const [bodyChoice, setBodyChoice] = useState<"women" | "men" | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [photoStatus, setPhotoStatus] = useState<string | null>(null);
+  const [personPhoto, setPersonPhoto] = useState<File | null>(null);
+  const [personPreview, setPersonPreview] = useState<string | null>(null);
+  const [tryOnConsent, setTryOnConsent] = useState(false);
+  const [engineStatus, setEngineStatus] = useState<TryOnEngineStatus | null>(null);
   const [tryOnStatus, setTryOnStatus] = useState<VirtualTryOnStatus>({
     status: "idle",
-    provider: "FASHN AI",
+    provider: "FASHN VTON v1.5",
     message: "",
   });
+  const [resultOpen, setResultOpen] = useState(false);
+  const previewUrlRef = useRef<string | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     fittingService
@@ -91,7 +115,53 @@ export function AiSizeAssistantView() {
         })
         .catch(() => {});
     }
+
+    fittingService
+      .getTryOnEngine()
+      .then((res) => setEngineStatus(res.data))
+      .catch(() =>
+        setEngineStatus({
+          ready: false,
+          loading: false,
+          device: "offline",
+          cuda: false,
+          message: "Could not reach the local FASHN VTON service.",
+        }),
+      );
   }, [initialProductSlug, isAuthenticated]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const savedJobId = window.sessionStorage.getItem(TRYON_JOB_STORAGE_KEY);
+    if (!savedJobId) return;
+    fittingService
+      .getVirtualTryOn(savedJobId)
+      .then((res) => setTryOnStatus(res.data))
+      .catch(() => window.sessionStorage.removeItem(TRYON_JOB_STORAGE_KEY));
+  }, []);
+
+  useEffect(() => {
+    if (!tryOnStatus.jobId) return;
+    window.sessionStorage.setItem(TRYON_JOB_STORAGE_KEY, tryOnStatus.jobId);
+    if (tryOnStatus.status !== "queued" && tryOnStatus.status !== "processing") return;
+    const timer = window.setInterval(() => {
+      fittingService
+        .getVirtualTryOn(tryOnStatus.jobId!)
+        .then((res) => setTryOnStatus(res.data))
+        .catch(() => {});
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [tryOnStatus.jobId, tryOnStatus.status]);
+
+  useEffect(() => {
+    if (!tryOnStatus.resultImageUrl) return;
+    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [tryOnStatus.resultImageUrl]);
 
   const activeGarment =
     garments.find((g) => g.productId === selectedProductId) || garments[0] || null;
@@ -201,24 +271,79 @@ export function AiSizeAssistantView() {
     }
   };
 
+  const setPreviewFromFile = (file: File) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const url = URL.createObjectURL(file);
+    previewUrlRef.current = url;
+    setPersonPhoto(file);
+    setPersonPreview(url);
+    setResultOpen(false);
+    window.sessionStorage.removeItem(TRYON_JOB_STORAGE_KEY);
+    setTryOnStatus({
+      status: "idle",
+      provider: "FASHN VTON v1.5",
+      message: "",
+    });
+  };
+
+  const handleTryOnPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPreviewFromFile(file);
+  };
+
+  const handleDemoPersonPhoto = async () => {
+    const response = await fetch("/images/hero-women.jpg");
+    const blob = await response.blob();
+    setPreviewFromFile(new File([blob], "demo-model.jpg", { type: blob.type || "image/jpeg" }));
+  };
+
   const handleTryOn = async () => {
     if (!activeGarment) return;
+    if (activeGarment.supportsVirtualTryOn === false) {
+      setTryOnStatus({
+        status: "integration_pending",
+        provider: "FASHN VTON v1.5",
+        message: "This garment is not enabled for virtual try-on.",
+      });
+      return;
+    }
+    if (!personPhoto) {
+      setTryOnStatus({
+        status: "integration_pending",
+        provider: "FASHN VTON v1.5",
+        message: "Upload a full-body photo, or use the demo model photo, before generating a try-on.",
+      });
+      return;
+    }
+    if (!tryOnConsent) {
+      setTryOnStatus({
+        status: "integration_pending",
+        provider: "FASHN VTON v1.5",
+        message: "Confirm photo consent before running virtual try-on.",
+      });
+      return;
+    }
     setTryOnStatus({
       status: "processing",
-      provider: "FASHN AI",
-      message: "Checking FASHN AI integration endpoint...",
+      provider: "FASHN VTON v1.5",
+      message: "Sending your photo to the local FASHN VTON v1.5 service...",
     });
     try {
       const res = await fittingService.requestVirtualTryOn({
         productId: activeGarment.productId,
+        personPhoto,
+        consent: true,
       });
+      if (res.data.jobId) window.sessionStorage.setItem(TRYON_JOB_STORAGE_KEY, res.data.jobId);
       setTryOnStatus(res.data);
+      if (res.data.resultImageUrl) setResultOpen(true);
     } catch {
       setTryOnStatus({
-        status: "integration_pending",
-        provider: "FASHN AI",
+        status: "failed",
+        provider: "FASHN VTON v1.5",
         message:
-          "FASHN AI virtual try-on backend endpoint is unavailable. No fake preview image is displayed.",
+          "Virtual try-on backend is unavailable. No fake preview image is displayed.",
       });
     }
   };
@@ -227,6 +352,8 @@ export function AiSizeAssistantView() {
     recommendation?.sizeEvaluations.find((e) => e.size === inspectedSize) ||
     recommendation?.sizeEvaluations[0] ||
     null;
+  const inspectedGarment =
+    activeGarment?.sizes.find((size) => size.size === inspectedSize) || null;
 
   const compareEval = compareSize
     ? recommendation?.sizeEvaluations.find((e) => e.size === compareSize) || null
@@ -263,9 +390,9 @@ export function AiSizeAssistantView() {
       </section>
 
       {/* Main 3-Column Interactive Studio */}
-      <div className="wf-container py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-        {/* Left: Product + Measurement Inputs */}
-        <div className="lg:col-span-4 space-y-6">
+      <div className="wf-container py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-10 lg:gap-y-6">
+        {/* Left: Product */}
+        <div className="lg:col-span-4 lg:col-start-1 lg:row-start-1 space-y-6">
           {/* Select Garment */}
           <div className="border border-[#e5e2dc] p-5 space-y-4">
             <label
@@ -311,7 +438,10 @@ export function AiSizeAssistantView() {
               </div>
             )}
           </div>
+        </div>
 
+        {/* Left: Measurement Inputs, level with the fitting diagram */}
+        <div className="lg:col-span-4 lg:col-start-1 lg:row-start-2 space-y-6">
           {/* Measurements Form */}
           <div className="border border-[#e5e2dc] p-5 space-y-5">
             <div className="flex items-center justify-between">
@@ -444,17 +574,18 @@ export function AiSizeAssistantView() {
           </div>
         </div>
 
-        {/* Center: Interactive SVG Body Illustration */}
-        <div className="lg:col-span-4 flex flex-col justify-between border border-[#e5e2dc] bg-[#faf9f7] p-6">
-          <div className="flex items-center justify-between mb-2">
+        {/* Center: Inspecting Size with the body model directly below */}
+        <div className="lg:col-span-4 lg:col-start-5 lg:row-start-1 lg:row-span-2 lg:self-start flex flex-col gap-3">
+        <div className="border border-[#e5e2dc] bg-[#faf9f7] px-6 py-4">
+          <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6b6862]">
                 Inspecting Size
               </p>
-              <h2 className="text-2xl font-medium text-[#111111]">
-                Size {inspectedSize}
+              <h2 className="text-2xl font-medium text-[#111111] flex flex-wrap items-center gap-2 mt-1">
+                <span>Size {inspectedSize}</span>
                 {recommendation?.recommendedSize === inspectedSize && (
-                  <span className="ml-2 text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 bg-[#3f5f46] text-white align-middle">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 bg-[#3f5f46] text-white">
                     Recommended
                   </span>
                 )}
@@ -471,12 +602,42 @@ export function AiSizeAssistantView() {
               </div>
             )}
           </div>
+        </div>
 
-          <BodyFitIllustration
+        {/* 3D body model shaped by the entered measurements */}
+        <div className="flex flex-col border border-[#e5e2dc] bg-[#faf9f7] px-6 pt-3 pb-5">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6b6862]">Body</p>
+            <div className="flex border border-[#e5e2dc] bg-white">
+              {(["women", "men"] as const).map((choice) => {
+                const selected = (bodyChoice ?? (activeGarment?.gender === "men" ? "men" : "women")) === choice;
+                return (
+                  <button
+                    key={choice}
+                    type="button"
+                    onClick={() => setBodyChoice(choice)}
+                    className={`px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                      selected ? "bg-[#111111] text-white" : "text-[#6b6862]"
+                    }`}
+                  >
+                    {choice === "women" ? "Women" : "Men"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <FitModel3D
             zones={activeEval?.zones || []}
-            gender={activeGarment?.gender}
+            gender={bodyChoice ?? (activeGarment?.gender === "men" ? "men" : "women")}
+            inspectedSize={inspectedSize}
             activeZone={activeZone}
             onSelectZone={setActiveZone}
+            measurements={measurements}
+            unit={unit}
+            garment={inspectedGarment}
+            categorySlug={activeGarment?.categorySlug || activeGarment?.category}
+            productImage={activeGarment?.image}
+            productName={activeGarment?.productName}
           />
 
           {/* 5-State Legend */}
@@ -502,41 +663,42 @@ export function AiSizeAssistantView() {
             ))}
           </div>
         </div>
+        </div>
 
-        {/* Right: Recommendation, Size Selector, Comparison & FASHN AI */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Recommended Result */}
-          {recommendation && (
-            <div className="bg-[#111111] text-white p-6 space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-white/60">
-                    Recommended Size
-                  </p>
-                  <p className="text-5xl font-medium mt-1">
-                    {recommendation.recommendedSize}
-                  </p>
-                </div>
-                <span className="text-[10.5px] px-2.5 py-1 border border-white/25 uppercase tracking-[0.14em]">
-                  {recommendation.confidence}% Confidence
-                </span>
+        {/* Right: Recommendation */}
+        {recommendation && (
+          <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 bg-[#111111] text-white p-6 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-white/60">
+                  Recommended Size
+                </p>
+                <p className="text-5xl font-medium mt-1">
+                  {recommendation.recommendedSize}
+                </p>
               </div>
-              <p className="text-xs text-white/75 leading-relaxed">
-                {recommendation.summary}
-              </p>
-              {activeGarment && (
-                <Link
-                  href={`/products/${activeGarment.productSlug}`}
-                  className="block pt-2"
-                >
-                  <Button variant="light" fullWidth size="sm">
-                    Shop Size {recommendation.recommendedSize}
-                  </Button>
-                </Link>
-              )}
+              <span className="text-[10.5px] px-2.5 py-1 border border-white/25 uppercase tracking-[0.14em]">
+                {recommendation.confidence}% Confidence
+              </span>
             </div>
-          )}
+            <p className="text-xs text-white/75 leading-relaxed">
+              {recommendation.summary}
+            </p>
+            {activeGarment && (
+              <Link
+                href={`/products/${activeGarment.productSlug}`}
+                className="block pt-2"
+              >
+                <Button variant="light" fullWidth size="sm">
+                  Shop Size {recommendation.recommendedSize}
+                </Button>
+              </Link>
+            )}
+          </div>
+        )}
 
+        {/* Right: Size Selector, Comparison & Try-On */}
+        <div className="lg:col-span-4 lg:col-start-9 lg:row-start-2 space-y-6">
           {/* Switch Size Dynamically */}
           {recommendation && (
             <div className="border border-[#e5e2dc] p-5 space-y-4">
@@ -666,27 +828,89 @@ export function AiSizeAssistantView() {
             </div>
           )}
 
-          {/* Optional FASHN AI Virtual Try-On Integration Point */}
+          {/* Local FASHN VTON v1.5 Virtual Try-On */}
           <div className="border border-[#e5e2dc] bg-[#f7f6f3] p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#111111]">
-                Virtual Try-On · FASHN AI
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#111111] leading-snug">
+                Virtual Try-On · FASHN VTON v1.5
               </p>
               <span className="text-[9.5px] font-semibold uppercase tracking-[0.12em] px-2 py-0.5 bg-white border border-[#e5e2dc] text-[#6b6862]">
-                Integration Ready
+                {engineStatus?.ready ? (engineStatus.cuda ? "GPU Ready" : "CPU Ready") : engineStatus?.loading ? "Loading" : "Offline"}
               </span>
             </div>
             <p className="text-[11px] text-[#6b6862] leading-relaxed">
-              Backend webhook endpoint (`POST /api/fitting/virtual-try-on`) is prepared for server-side FASHN AI integration. Zero synthetic or mock try-on images are ever rendered.
+              Runs the open-source FASHN VTON v1.5 model on your own computer. There is no per-image API fee. Upload a full-body photo to see this garment on you. CPU inference can take over an hour on this computer. No synthetic try-on image is shown if the model is offline.
             </p>
+            {engineStatus?.message && (
+              <p className="text-[11px] text-[#4a4844]">{engineStatus.message}</p>
+            )}
+            {activeGarment?.supportsVirtualTryOn === false && (
+              <p className="text-[11px] text-[#4a4844]">
+                This garment is available for size guidance, but it is not enabled for virtual try-on.
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <label className="border border-dashed border-[#cfc9bf] bg-white min-h-[220px] flex flex-col items-center justify-center gap-2 cursor-pointer p-3">
+                {personPreview ? (
+                  <img src={personPreview} alt="Your try-on photo" className="w-full h-52 object-contain bg-[#f7f6f3]" />
+                ) : (
+                  <>
+                    <Upload className="w-4 h-4 text-[#6b6862]" />
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#111111]">
+                      Upload photo
+                    </span>
+                  </>
+                )}
+                <input type="file" accept="image/*" className="hidden" onChange={handleTryOnPhoto} />
+              </label>
+              <div className="border border-[#e5e2dc] bg-white min-h-[220px] flex items-center justify-center p-3">
+                {tryOnStatus.resultImageUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => setResultOpen(true)}
+                    className="w-full cursor-pointer"
+                    aria-label="View generated try-on image"
+                  >
+                    <img
+                      src={resolveBackendMediaUrl(tryOnStatus.resultImageUrl)}
+                      alt="Virtual try-on result"
+                      className="w-full h-52 object-contain bg-[#f7f6f3]"
+                    />
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-[#6b6862] text-center px-2">
+                    {tryOnStatus.status === "queued" || tryOnStatus.status === "processing"
+                      ? "Generating try-on..."
+                      : "Result appears here"}
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleDemoPersonPhoto()}
+              className="text-[11px] underline text-[#111111]"
+            >
+              Use demo model photo
+            </button>
+            <label className="flex items-start gap-2 text-[11px] text-[#4a4844]">
+              <input
+                type="checkbox"
+                checked={tryOnConsent}
+                onChange={(e) => setTryOnConsent(e.target.checked)}
+                className="mt-0.5"
+              />
+              I consent to this photo being processed on the WE FIVE try-on server.
+            </label>
             <Button
               variant="outline"
               size="sm"
               fullWidth
-              loading={tryOnStatus.status === "processing"}
+              loading={tryOnStatus.status === "queued" || tryOnStatus.status === "processing"}
+              disabled={activeGarment?.supportsVirtualTryOn === false}
               onClick={() => void handleTryOn()}
             >
-              Check FASHN AI Endpoint Status
+              Generate Try-On
             </Button>
             {tryOnStatus.message && (
               <div className="flex items-start gap-2 bg-white border border-[#e5e2dc] p-3 text-[11px] text-[#4a4844]">
@@ -694,7 +918,44 @@ export function AiSizeAssistantView() {
                 <span>{tryOnStatus.message}</span>
               </div>
             )}
+            {tryOnStatus.resultImageUrl && (
+              <div ref={resultRef} className="bg-white border border-[#e5e2dc] p-3 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#111111]">
+                    Generated try-on
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setResultOpen(true)}
+                    className="text-[11px] underline text-[#111111]"
+                  >
+                    View full image
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setResultOpen(true)}
+                  className="block w-full cursor-pointer"
+                  aria-label="Open generated try-on image"
+                >
+                  <img
+                    src={resolveBackendMediaUrl(tryOnStatus.resultImageUrl)}
+                    alt="Generated virtual try-on"
+                    className="w-full max-h-[520px] object-contain bg-[#f7f6f3]"
+                  />
+                </button>
+              </div>
+            )}
           </div>
+          <Modal open={resultOpen && Boolean(tryOnStatus.resultImageUrl)} onClose={() => setResultOpen(false)} title="Generated try-on" size="lg">
+            {tryOnStatus.resultImageUrl && (
+              <img
+                src={resolveBackendMediaUrl(tryOnStatus.resultImageUrl)}
+                alt="Full generated virtual try-on"
+                className="w-full max-h-[75vh] object-contain bg-[#f7f6f3]"
+              />
+            )}
+          </Modal>
         </div>
       </div>
     </div>

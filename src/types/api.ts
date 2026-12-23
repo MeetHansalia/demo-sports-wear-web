@@ -345,6 +345,8 @@ export interface GarmentFitProfile {
   stretchLabel: string;
   fabricNote: string;
   image: string;
+  categorySlug?: string;
+  supportsVirtualTryOn?: boolean;
   sizes: GarmentMeasurementRow[];
 }
 
@@ -382,10 +384,18 @@ export interface FittingRecommendationResponse {
 
 export interface VirtualTryOnStatus {
   jobId?: string;
-  status: "idle" | "queued" | "processing" | "completed" | "integration_pending";
-  provider: "FASHN AI";
+  status: "idle" | "queued" | "processing" | "completed" | "integration_pending" | "failed";
+  provider: "FASHN VTON v1.5";
   message: string;
   resultImageUrl?: string;
+}
+
+export interface TryOnEngineStatus {
+  ready: boolean;
+  loading: boolean;
+  device: string;
+  cuda: boolean;
+  message: string;
 }
 
 /* ---------- Customer, Orders & Loyalty ---------- */

@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           heading: "4. Optional Fit Photos",
-          body: "Future photo-based measurement estimates and FASHN AI virtual try-on integrations process images transiently server-side and are never stored inside public browser storage.",
+          body: "Optional photo-based measurement estimates and local FASHN VTON v1.5 virtual try-on process images on the WE FIVE servers. Try-on photos are never stored inside public browser storage.",
         },
         {
           heading: "5. Your Rights",

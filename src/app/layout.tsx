@@ -41,7 +41,7 @@ export default function RootLayout({
       lang="en"
       className={`${jakarta.variable} ${cormorant.variable} antialiased`}
     >
-      <body className="min-h-screen flex flex-col bg-white text-[#111111] overflow-x-hidden">
+      <body className="min-h-screen flex flex-col bg-white text-[#111111] overflow-x-clip">
         <StorefrontProviders>
           <Header />
           <main className="flex-1">{children}</main>

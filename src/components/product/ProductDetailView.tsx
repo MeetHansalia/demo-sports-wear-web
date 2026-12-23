@@ -221,7 +221,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
           </div>
 
           {/* Primary Zoomable Image */}
-          <div className="flex-1 relative">
+          <div className="flex-1 relative" data-bag-origin="">
             <div
               className="aspect-[3/4] w-full overflow-hidden bg-[#f2f0eb] relative cursor-zoom-in"
               onMouseMove={(e) => {

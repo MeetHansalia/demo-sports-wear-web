@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/common/Button";
 import { SkeletonCard } from "@/components/common/SkeletonCard";
 import { ProductCard } from "@/components/product/ProductCard";
+import { LookScrollSection } from "@/components/home/LookScrollSection";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
 import { useToast } from "@/contexts/ToastContext";
 import { storefrontService } from "@/services/storefront.service";
@@ -86,7 +87,7 @@ export function HomepageView() {
   const activeFabric = data.fabricHighlights[activeFabricIndex] || data.fabricHighlights[0];
 
   return (
-    <div className="overflow-x-hidden">
+    <div className="overflow-x-clip">
       {/* 1. Primary Hero Banner */}
       <section className="relative h-[80vh] min-h-[560px] max-h-[860px] w-full overflow-hidden bg-[#1e1e1c]">
         <img
@@ -221,6 +222,10 @@ export function HomepageView() {
           </div>
         </div>
       </section>
+
+      <LookScrollSection
+        products={[...data.newArrivals, ...data.bestSellers, ...data.featuredProducts]}
+      />
 
       {/* 4. Promotional Editorial Banner (Athletifreak-inspired visual pacing) */}
       {data.secondaryBanners[0] && (

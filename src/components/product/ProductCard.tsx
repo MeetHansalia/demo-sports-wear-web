@@ -53,6 +53,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
 
   return (
     <article
+      data-bag-origin=""
       className="group relative flex flex-col"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

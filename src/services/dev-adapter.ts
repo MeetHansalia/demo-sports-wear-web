@@ -6,7 +6,7 @@
  *
  * Replace / remove once the live Express backend endpoints documented in
  * API_CONTRACT.md are running. Never claims live backend persistence, live
- * payment settlement, or live FASHN AI try-on generation.
+ * payment settlement, or live FASHN VTON try-on generation.
  */
 
 import type {
@@ -1446,6 +1446,8 @@ export const DEV_GARMENT_FITS: GarmentFitProfile[] = [
     stretchLabel: "High Recovery 4-Way Stretch (+8 cm allowance)",
     fabricNote: "WF-INTERLOCK™ 240 hugs securely without digging into the hip crest.",
     image: "/images/prod-w-legging-black.jpg",
+    categorySlug: "leggings",
+    supportsVirtualTryOn: true,
     sizes: [
       { size: "XS", shoulderCm: 36, chestCm: 80, waistCm: 63, hipCm: 88, lengthCm: 88 },
       { size: "S", shoulderCm: 38, chestCm: 86, waistCm: 69, hipCm: 94, lengthCm: 90 },
@@ -1464,6 +1466,8 @@ export const DEV_GARMENT_FITS: GarmentFitProfile[] = [
     stretchLabel: "Medium-High Compression (+5 cm allowance)",
     fabricNote: "Longline ribcage band stabilises without pinching during studio flow.",
     image: "/images/prod-w-bra-black.jpg",
+    categorySlug: "sports-bras",
+    supportsVirtualTryOn: true,
     sizes: [
       { size: "XS", shoulderCm: 35, chestCm: 79, waistCm: 63, hipCm: 87, lengthCm: 31 },
       { size: "S", shoulderCm: 37, chestCm: 85, waistCm: 69, hipCm: 93, lengthCm: 32 },
@@ -1482,6 +1486,8 @@ export const DEV_GARMENT_FITS: GarmentFitProfile[] = [
     stretchLabel: "Woven 4-Way Medium Stretch (+4 cm ease)",
     fabricNote: "Engineered with architectural shoulder drop for crisp layering over base tees.",
     image: "/images/prod-m-pullover-stone.jpg",
+    categorySlug: "outerwear",
+    supportsVirtualTryOn: false,
     sizes: [
       { size: "S", shoulderCm: 44, chestCm: 94, waistCm: 79, hipCm: 94, lengthCm: 68 },
       { size: "M", shoulderCm: 46, chestCm: 100, waistCm: 85, hipCm: 100, lengthCm: 70 },
@@ -1500,6 +1506,8 @@ export const DEV_GARMENT_FITS: GarmentFitProfile[] = [
     stretchLabel: "Woven 4-Way Stretch (+3 cm ease)",
     fabricNote: "Clean raglan shoulder designed to frame close over fitted studio tanks.",
     image: "/images/prod-w-jacket-black.jpg",
+    categorySlug: "outerwear",
+    supportsVirtualTryOn: true,
     sizes: [
       { size: "XS", shoulderCm: 37, chestCm: 82, waistCm: 66, hipCm: 90, lengthCm: 58 },
       { size: "S", shoulderCm: 39, chestCm: 88, waistCm: 72, hipCm: 96, lengthCm: 60 },
@@ -1518,6 +1526,8 @@ export const DEV_GARMENT_FITS: GarmentFitProfile[] = [
     stretchLabel: "Mechanical 2-Way Ripstop (+2 cm ease)",
     fabricNote: "Non-stretch ultralight shell — size up if wearing over a heavy hoodie.",
     image: "/images/prod-m-windbreaker.jpg",
+    categorySlug: "outerwear",
+    supportsVirtualTryOn: false,
     sizes: [
       { size: "S", shoulderCm: 43.5, chestCm: 93, waistCm: 78, hipCm: 93, lengthCm: 69 },
       { size: "M", shoulderCm: 45.5, chestCm: 99, waistCm: 84, hipCm: 99, lengthCm: 71 },

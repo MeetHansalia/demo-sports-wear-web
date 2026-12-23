@@ -7,7 +7,7 @@
 
 > **Frontend Integration Status:**  
 > This frontend communicates exclusively with the Express REST API — it does **not** use Next.js API routes as a backend replacement.  
-> When `http://localhost:5000/api` is unreachable during local design review, a clearly isolated development adapter (`src/services/dev-adapter.ts`) provides read-only preview fixtures and local UI state previews so the storefront remains inspectable. Live persistence, payments, and FASHN AI virtual try-on remain disabled/clearly flagged until the Express server responds.  
+> When `http://localhost:5000/api` is unreachable during local design review, a clearly isolated development adapter (`src/services/dev-adapter.ts`) provides read-only preview fixtures and local UI state previews so the storefront remains inspectable. Live persistence, payments, and local FASHN VTON try-on remain disabled/clearly flagged until the Express server responds.  
 > To force strict API-only mode (disable preview fallback), set `NEXT_PUBLIC_ENABLE_DEV_ADAPTER=false` in `.env.local`.
 
 ---
@@ -79,8 +79,9 @@ Errors return HTTP 4xx / 5xx:
 | `GET` | `/fitting/garments/:productId` | — | Garment flat/body specs per size (shoulder, chest, waist, hip, length, stretch factor) and fit profile |
 | `POST` | `/fitting/recommend` | `{ productId, unit: "cm"\|"in", preferredFit: "snug"\|"regular"\|"relaxed", measurements: { height, weight, chest, waist, hip, shoulder } }` | Server-side fitting calculation returning `recommendedSize`, `confidence`, and per-size zone breakdown (`shouldders`, `chest`, `waist`, `hips`) mapped to `too_tight \| tight \| just_right \| slightly_loose \| too_loose` |
 | `POST` | `/fitting/photo-estimate` | `multipart/form-data` (`frontPhoto`, `height`, `unit`) | **Optional future endpoint:** Computer-vision body measurement extraction |
-| `POST` | `/fitting/virtual-try-on` | `{ productId, variantId, personImageUrl? }` | **Integration point for FASHN AI:** Queues server-side try-on job (never run API keys in frontend) |
-| `GET` | `/fitting/virtual-try-on/:jobId` | — | Polls FASHN AI job status (`queued \| processing \| completed \| unavailable`) |
+| `GET` | `/fitting/try-on-engine` | — | Local FASHN VTON v1.5 readiness (`ready`, `device`, `cuda`) |
+| `POST` | `/fitting/virtual-try-on` | multipart `personPhoto`, `productId`, `variantId?`, `consent=true` | Queues a self-hosted FASHN VTON v1.5 job. No per-image API fee. Never invents a result image |
+| `GET` | `/fitting/virtual-try-on/:jobId` | — | Polls job status (`queued \| processing \| completed \| failed \| integration_pending`) |
 
 ---
 

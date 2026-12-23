@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { setPreviewModeActive } from "@/services/api-client";
@@ -15,6 +16,7 @@ import {
   VALID_DEMO_COUPONS,
 } from "@/services/cart.service";
 import type { CartItem, CartSummary, GarmentSize, Product } from "@/types/api";
+import { BagDropAnimation, type BagFlightOrigin } from "@/components/cart/BagDropAnimation";
 
 interface AddToCartInput {
   product: Product;
@@ -63,8 +65,39 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [syncedWithBackend, setSyncedWithBackend] = useState(false);
   const [backendCart, setBackendCart] = useState<CartSummary | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [bagFlight, setBagFlight] = useState<{
+    image: string;
+    playId: number;
+    openDrawer: boolean;
+    origin: BagFlightOrigin | null;
+  } | null>(null);
+  const bagPlayRef = useRef(0);
+  const bagFlightRef = useRef(bagFlight);
+  bagFlightRef.current = bagFlight;
+  const bagOriginRef = useRef<(BagFlightOrigin & { at: number }) | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const rememberOrigin = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const host = target.closest("[data-bag-origin]");
+      const image = host?.querySelector("img");
+      if (!image) return;
+      const rect = image.getBoundingClientRect();
+      if (rect.width < 12 || rect.height < 12) return;
+      bagOriginRef.current = {
+        x: rect.left,
+        y: rect.top,
+        w: rect.width,
+        h: rect.height,
+        at: Date.now(),
+      };
+    };
+    window.addEventListener("pointerdown", rememberOrigin, true);
+    return () => window.removeEventListener("pointerdown", rememberOrigin, true);
+  }, []);
 
   useEffect(() => {
     try {
@@ -162,7 +195,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ];
       });
 
-      if (shouldOpen) setIsDrawerOpen(true);
+      bagPlayRef.current += 1;
+      const remembered = bagOriginRef.current;
+      const origin =
+        remembered && Date.now() - remembered.at < 1500
+          ? { x: remembered.x, y: remembered.y, w: remembered.w, h: remembered.h }
+          : null;
+      setBagFlight({
+        image: colour.image || product.media[0]?.url || "",
+        playId: bagPlayRef.current,
+        openDrawer: shouldOpen,
+        origin,
+      });
 
       if (syncedWithBackend) {
         setIsSyncing(true);
@@ -350,6 +394,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+      <BagDropAnimation
+        image={bagFlight?.image || null}
+        playId={bagFlight?.playId || 0}
+        origin={bagFlight?.origin}
+        onDone={() => {
+          if (bagFlightRef.current?.openDrawer) setIsDrawerOpen(true);
+          setBagFlight(null);
+        }}
+      />
     </CartContext.Provider>
   );
 }

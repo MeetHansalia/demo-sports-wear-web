@@ -53,7 +53,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
   return (
     <Modal open={Boolean(product)} onClose={onClose} title="Quick View" size="lg">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-        <div className="aspect-[3/4] bg-[#f2f0eb] overflow-hidden">
+        <div className="aspect-[3/4] bg-[#f2f0eb] overflow-hidden" data-bag-origin="">
           <img
             src={activeColour?.image}
             alt={product.name}

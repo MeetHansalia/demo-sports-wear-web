@@ -4,6 +4,14 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
+export function resolveBackendMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  if (/^(https?:|blob:|data:)/i.test(url) || url.startsWith("/images/")) return url;
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
+  const origin = apiBase.replace(/\/api$/, "");
+  return url.startsWith("/") ? `${origin}${url}` : `${origin}/${url}`;
+}
+
 export function formatCurrency(amount: number, currency: "INR" | "USD" = "INR"): string {
   return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
     style: "currency",
