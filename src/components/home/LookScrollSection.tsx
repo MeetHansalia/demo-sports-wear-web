@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { RailShowcase } from "./RailShowcase";
 import { Plus } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
@@ -54,6 +54,8 @@ const LOOK_MODELS = [
 
 const LOOK_HOLD_MS = 4200;
 const LOOK_TURN_S = 0.9;
+const LOOK_FADE_S = 0.85;
+const LOOK_EASE: [number, number, number, number] = [0.45, 0, 0.2, 1];
 
 function lookOffset(index: number, active: number, length: number) {
   let diff = index - active;
@@ -70,57 +72,6 @@ function uniqueProducts(products: Product[]) {
     seen.add(product.id);
     return true;
   });
-}
-
-function RailBar({ className }: { className: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute z-0 h-2 rounded-full ${className}`}
-      style={{
-        background:
-          "linear-gradient(180deg, #f6f4f0 0%, #d4d0c8 26%, #9c978e 50%, #d8d4cc 74%, #8d8880 100%)",
-        boxShadow: "0 1px 2px rgba(42, 38, 32, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
-      }}
-    />
-  );
-}
-
-function Hanger() {
-  const wireId = React.useId().replace(/:/g, "");
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 120 82"
-      className="relative z-[1] -mb-1 h-auto w-full max-w-[78px] sm:max-w-[96px]"
-      fill="none"
-    >
-      <defs>
-        <linearGradient id={wireId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#c8c3bb" />
-          <stop offset="40%" stopColor="#868178" />
-          <stop offset="100%" stopColor="#5a564f" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M60 34 C60 22 43 20 43 11 C43 2 77 1 77 12 C77 20 66 22 62 16"
-        stroke={`url(#${wireId})`}
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-      <path d="M60 30 V46" stroke={`url(#${wireId})`} strokeWidth="2.3" strokeLinecap="round" />
-      <rect x="50" y="36" width="20" height="13" rx="1.2" fill="#161616" />
-      <circle cx="60" cy="38.6" r="1.2" fill="#f3f0ea" />
-      <path
-        d="M60 46 L14 76 H106 L60 46"
-        stroke={`url(#${wireId})`}
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path d="M26 76 H94" stroke="#f7f4ef" strokeWidth="0.8" strokeLinecap="round" opacity="0.7" />
-    </svg>
-  );
 }
 
 export function LookScrollSection({ products }: LookScrollSectionProps) {
@@ -146,19 +97,16 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
   const [sizes, setSizes] = useState<Record<string, GarmentSize>>({});
   const [leavingId, setLeavingId] = useState<string | null>(null);
   const [packedIds, setPackedIds] = useState<string[]>([]);
+  const [reduceMotion] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const pauseLoopUntil = useRef(0);
   const leavingRef = useRef<string | null>(null);
   const lookOffsetRef = useRef<Record<string, number>>({});
-  const reduceMotionRef = useRef(false);
-  leavingRef.current = leavingId;
-
-  const showLook = (next: number) => {
-    setActiveLook(next);
-  };
 
   useEffect(() => {
-    reduceMotionRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
+    leavingRef.current = leavingId;
+  }, [leavingId]);
 
   useEffect(() => {
     looks.forEach((look, index) => {
@@ -168,10 +116,14 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
 
   useEffect(() => {
     if (shownLook === activeLook) return;
-    const delay = reduceMotionRef.current ? 0 : LOOK_TURN_S * 1000;
+    const delay = reduceMotion ? 0 : LOOK_TURN_S * 1000;
     const timer = window.setTimeout(() => setShownLook(activeLook), delay);
     return () => window.clearTimeout(timer);
-  }, [activeLook, shownLook]);
+  }, [activeLook, shownLook, reduceMotion]);
+
+  const showLook = (next: number) => {
+    setActiveLook(next);
+  };
 
   useEffect(() => {
     if (looks.length < 2) return;
@@ -185,7 +137,7 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
 
   const current = looks[activeLook] || looks[0];
   const shown = looks[shownLook] || current;
-  const visibleItems = (shown?.items || []).filter((item) => !packedIds.includes(item.product.id));
+  const fade = reduceMotion ? { duration: 0 } : { duration: LOOK_FADE_S, ease: LOOK_EASE };
 
   const chosenSize = (product: Product) =>
     sizes[product.id] || product.sizes[Math.min(1, product.sizes.length - 1)] || product.sizes[0];
@@ -259,7 +211,7 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
                       zIndex: offset === 0 ? 3 : hidden ? 0 : 1,
                     }}
                     transition={{
-                      duration: jumped || reduceMotionRef.current ? 0 : LOOK_TURN_S,
+                      duration: jumped || reduceMotion ? 0 : LOOK_TURN_S,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className="absolute flex h-[72%] w-auto max-w-[56%] origin-bottom items-end justify-center disabled:pointer-events-none"
@@ -304,25 +256,34 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
 
             <div className="flex min-h-0 flex-col justify-start bg-[#f7f4ef] px-4 py-3 lg:col-span-5 lg:justify-center lg:px-7 lg:py-5">
               <div className="relative">
-                <RailBar className="left-0 right-0 top-[8px] sm:top-[9px]" />
-                <div className={`grid gap-2 sm:gap-4 ${visibleItems.length === 4 ? "grid-cols-2 lg:grid-cols-4" : visibleItems.length === 2 ? "mx-auto w-full max-w-md grid-cols-2" : "grid-cols-3"}`}>
-                {visibleItems.map(({ product, colourSlug }) => {
+                <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={current.label}
+                  initial="hidden"
+                  animate="shown"
+                  exit="hidden"
+                  variants={{ hidden: { opacity: 1 }, shown: { opacity: 1 } }}
+                  transition={fade}
+                  className={`grid gap-2 sm:gap-4 ${current.items.filter((item) => !packedIds.includes(item.product.id)).length === 4 ? "grid-cols-2 lg:grid-cols-4" : current.items.filter((item) => !packedIds.includes(item.product.id)).length === 2 ? "mx-auto w-full max-w-md grid-cols-2" : "grid-cols-3"}`}>
+                {current.items.filter((item) => !packedIds.includes(item.product.id)).map(({ product, colourSlug }) => {
                   const colour = product.colours.find((entry) => entry.slug === colourSlug) || product.colours[0];
                   const size = chosenSize(product);
                   const leaving = leavingId === product.id;
                   return (
                     <div key={product.id} data-bag-origin="" className="flex min-w-0 flex-col items-center text-center">
-                      <Hanger />
-                      <Link href={`/products/${product.slug}`} className="block h-20 w-full sm:h-40">
-                        <img
+                      <Link href={`/products/${product.slug}`} className="relative block aspect-[3/4] w-full overflow-hidden bg-[#eeece7]">
+                        <motion.img
                           src={colour?.image}
                           alt={product.name}
-                          className={`h-full w-full object-contain transition duration-300 ${leaving ? "opacity-0" : "opacity-100"}`}
+                          variants={{ hidden: { opacity: 0 }, shown: { opacity: leaving ? 0 : 1 } }}
+                          transition={fade}
+                          className="absolute inset-0 h-full w-full object-cover object-center"
                         />
                       </Link>
                       <Link href={`/products/${product.slug}`} className="mt-2 line-clamp-2 text-[11px] font-medium leading-snug text-[#111111] sm:text-xs">
                         {product.name}
                       </Link>
+                      <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[#6b6862] sm:text-[11px]">{product.subtitle}</p>
                       <p className="mt-1 text-[11px] text-[#6b6862]">{formatCurrency(product.price, product.currency)}</p>
                       <div className="mt-2 hidden flex-wrap justify-center gap-1 sm:flex">
                         {product.sizes.slice(0, 4).map((option) => (
@@ -349,9 +310,10 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
                     </div>
                   );
                 })}
+                </motion.div>
+                </AnimatePresence>
               </div>
-              </div>
-              {visibleItems.length === 0 && (
+              {current.items.filter((item) => !packedIds.includes(item.product.id)).length === 0 && (
                 <p className="py-8 text-center text-sm text-[#6b6862]">Every piece from this look is in your bag.</p>
               )}
             </div>

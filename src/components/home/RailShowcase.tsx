@@ -89,7 +89,6 @@ export function RailShowcase({ products }: { products: Product[] }) {
   if (items.length === 0) return null;
   const selectedIndex = wrapIndex(cursor, items.length);
   const selected = items[selectedIndex];
-  const art = RAIL_ART[selected.slug];
   const colour = selected.colours[0];
   const mobile = width < 640;
   const centerScale = mobile ? 1.05 : 1.62;
@@ -115,14 +114,14 @@ export function RailShowcase({ products }: { products: Product[] }) {
     notify(`Added ${selected.name} (${size}) to bag`, "success");
   };
 
-  const railTop = ART_H * sideScale * 0.038 - 4;
-  const stageHeight = Math.max(ART_H * sideScale, ART_H * centerScale * 0.86) + 28;
+  const imageArea = Math.max(ART_H * sideScale, ART_H * centerScale * 0.72) + 12;
+  const stageHeight = imageArea + 78;
 
   const productAt = (slot: number) => items[wrapIndex(slot, items.length)];
 
   const widthOf = (slot: number, focused: boolean) => {
     const spec = RAIL_ART[productAt(slot).slug];
-    return focused ? spec.front * centerScale : spec.side * sideScale;
+    return focused ? spec.front * centerScale : spec.front * sideScale;
   };
 
   const place = (slot: number) => {
@@ -133,8 +132,8 @@ export function RailShowcase({ products }: { products: Product[] }) {
     let x = widthOf(cursor, true) * 0.5;
     for (let step = 1; step <= dist; step += 1) {
       const w = widthOf(cursor + dir * step, false);
-      x += w * (step === 1 ? (mobile ? 0.42 : 0.62) : mobile ? 0.62 : 0.86);
-      if (step < dist) x += w * (mobile ? 0.04 : 0.12);
+      x += w * (step === 1 ? (mobile ? 0.62 : 0.72) : mobile ? 0.9 : 1.05);
+      if (step < dist) x += w * (mobile ? 0.08 : 0.12);
     }
     return dir * x;
   };
@@ -153,7 +152,7 @@ export function RailShowcase({ products }: { products: Product[] }) {
       />
       <div className="relative mx-auto max-w-[1280px] px-4 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
         <p className="text-center text-[11px] font-medium uppercase tracking-[0.22em] text-[#5f5c56] sm:text-xs">
-          The Rail <span className="px-2 text-[#b7b2a8]">|</span> Premium Performance
+          The Collection <span className="px-2 text-[#b7b2a8]">|</span> Premium Performance
         </p>
 
         <div
@@ -161,36 +160,19 @@ export function RailShowcase({ products }: { products: Product[] }) {
           className="relative mx-auto mt-6 w-full touch-pan-y select-none sm:mt-8"
           style={{ height: stageHeight }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-[-40px] z-0 h-[9px] rounded-full"
-            style={{
-              top: railTop,
-              background:
-                "linear-gradient(180deg, #ece9e3 0%, #bdb7ad 22%, #7c766c 48%, #c8c3ba 70%, #6e685f 100%)",
-              boxShadow: "0 8px 14px rgba(40, 34, 28, 0.18), inset 0 1px 0 rgba(255,255,255,0.75)",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-[-40px] z-0 h-8 bg-gradient-to-b from-[rgba(40,34,28,0.1)] to-transparent"
-            style={{ top: railTop + 9 }}
-          />
-
           <div className="absolute inset-0 overflow-x-clip">
               <AnimatePresence initial={false}>
               {slots.map((slot) => {
                 const product = productAt(slot);
                 const offset = slot - cursor;
                 const focused = offset === 0;
-                const key = RAIL_ART[product.slug].key;
                 const tag = tagFor(product);
                 const spec = RAIL_ART[product.slug];
-                const sideW = spec.side * sideScale;
+                const sideW = spec.front * sideScale;
                 const frontW = spec.front * centerScale;
                 const x = place(slot);
                 const hidden = Math.abs(offset) > sideCount;
-                const centerY = railTop + (mobile ? 28 : 36) - spec.top * centerScale;
+                const garmentTop = 0;
                 const edge = (offset < 0 ? -1 : 1) * (width / 2 + Math.max(frontW, sideW));
                 const offscreenX = hidden ? edge : x;
                 const turn = { duration: RAIL_TURN, ease: RAIL_EASE };
@@ -235,46 +217,47 @@ export function RailShowcase({ products }: { products: Product[] }) {
                         initial={false}
                         animate={{
                           rotateY: focused ? 0 : offset < 0 ? 18 : -18,
-                          y: focused ? centerY : 0,
+                          y: garmentTop,
                         }}
                         transition={turn}
                         className="absolute inset-0"
                         style={{ transformOrigin: "50% 8%" }}
                       >
                         <motion.img
-                          src={`/images/rail/${key}-side.webp`}
+                          src={product.colours[0]?.image}
                           alt=""
                           draggable={false}
                           initial={false}
                           animate={{ opacity: focused ? 0 : 1 }}
                           transition={{ duration: 0.35, ease: "easeInOut" }}
-                          className="absolute top-0 block h-auto max-w-none"
+                          className="absolute top-0 block max-w-none object-cover object-center"
                           style={{
                             width: sideW,
+                            height: sideW * 1.25,
                             left: `calc(50% - ${sideW / 2}px)`,
-                            filter: "drop-shadow(8px 14px 12px rgba(42, 36, 30, 0.18)) brightness(0.94)",
-                            transform: offset < 0 ? "scaleX(-1)" : undefined,
+                            top: imageArea - sideW * 1.25,
                           }}
                         />
                         <motion.img
-                          src={`/images/rail/${key}-front-bare.webp`}
+                          src={product.colours[0]?.image}
                           alt={focused ? product.name : ""}
                           draggable={false}
                           initial={false}
                           animate={{ opacity: focused ? 1 : 0 }}
                           transition={{ duration: 0.35, ease: "easeInOut" }}
-                          className="absolute top-0 block h-auto max-w-none"
+                          className="absolute top-0 block max-w-none object-cover object-center"
                           style={{
                             width: frontW,
+                            height: frontW * 1.25,
                             left: `calc(50% - ${frontW / 2}px)`,
-                            filter: "drop-shadow(10px 16px 14px rgba(42, 36, 30, 0.16))",
+                            top: imageArea - frontW * 1.25,
                           }}
                         />
                         {tag && (
                           <motion.span
                             initial={false}
                             animate={{
-                              top: focused ? (spec.top + 28) * centerScale : ART_H * sideScale * 0.18,
+                              top: imageArea - (focused ? frontW : sideW) * 1.25 + 8,
                               x: "-50%",
                               rotate: focused ? -4 : offset < 0 ? 6 : -6,
                             }}
@@ -291,6 +274,20 @@ export function RailShowcase({ products }: { products: Product[] }) {
                           </motion.span>
                         )}
                       </motion.div>
+                      <span
+                        className="pointer-events-none absolute left-0 right-0 z-[3] flex flex-col items-center px-1 text-center"
+                        style={{ top: imageArea + 10 }}
+                      >
+                        <span className={`block w-full truncate font-medium text-[#1d1c1a] ${focused ? "text-sm sm:text-base" : "text-[10px] sm:text-xs"}`}>
+                          {product.name}
+                        </span>
+                        <span className={`mt-0.5 block w-full truncate text-[#6b6862] ${focused ? "text-[11px] sm:text-xs" : "text-[9px] sm:text-[10px]"}`}>
+                          {product.subtitle}
+                        </span>
+                        <span className={`mt-0.5 block text-[#1d1c1a] ${focused ? "text-xs sm:text-sm" : "text-[10px] sm:text-[11px]"}`}>
+                          {formatCurrency(product.price, product.currency)}
+                        </span>
+                      </span>
                     </button>
                   </motion.div>
                 );
@@ -300,19 +297,6 @@ export function RailShowcase({ products }: { products: Product[] }) {
         </div>
 
         <div className="relative z-30 mx-auto mt-2 flex max-w-md flex-col items-center text-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selected.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.28 }}
-              className="flex flex-col items-center"
-            >
-              <p className="text-base font-medium text-[#1d1c1a] sm:text-lg">{selected.name}</p>
-              <p className="mt-1 text-xs text-[#6b6862]">{formatCurrency(selected.price, selected.currency)}</p>
-            </motion.div>
-          </AnimatePresence>
           <div className="mt-4 flex items-center gap-3">
             <button
               type="button"
@@ -382,16 +366,9 @@ export function RailShowcase({ products }: { products: Product[] }) {
                 ×
               </button>
               <div className="relative mx-auto h-[420px] w-full max-w-md sm:h-[520px]">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-[14px] h-[6px] rounded-full"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, #f4f2ee 0%, #c9c4bb 28%, #8d877e 52%, #cfcac2 72%, #7d776e 100%)",
-                  }}
-                />
+                
                 <img
-                  src={view === "front" ? `/images/rail/${art.key}-front-bare.webp` : colour?.image}
+                  src={colour?.image}
                   alt={selected.name}
                   className="mx-auto h-full w-auto object-contain"
                 />
@@ -406,11 +383,13 @@ export function RailShowcase({ products }: { products: Product[] }) {
                       view === option ? "border-[#1d1c1a] bg-[#1d1c1a] text-white" : "border-[#cfcac2] text-[#1d1c1a]"
                     }`}
                   >
-                    {option === "front" ? "On the rail" : "Look"}
+                    {option === "front" ? "Garment" : "Look"}
                   </button>
                 ))}
               </div>
               <p className="mt-5 text-center text-lg font-medium text-[#1d1c1a]">{selected.name}</p>
+              <p className="mt-1 text-center text-xs text-[#6b6862]">{selected.subtitle}</p>
+              <p className="mt-1 text-center text-sm text-[#1d1c1a]">{formatCurrency(selected.price, selected.currency)}</p>
               <div className="mt-4 flex justify-center">
                 <Link
                   href={`/products/${selected.slug}`}
