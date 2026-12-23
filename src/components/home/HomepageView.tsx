@@ -24,6 +24,7 @@ import { Button } from "@/components/common/Button";
 import { SkeletonCard } from "@/components/common/SkeletonCard";
 import { ProductCard } from "@/components/product/ProductCard";
 import { LookScrollSection } from "@/components/home/LookScrollSection";
+import { SeasonCarousel } from "@/components/home/SeasonCarousel";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
 import { useToast } from "@/contexts/ToastContext";
 import { storefrontService } from "@/services/storefront.service";
@@ -140,6 +141,9 @@ export function HomepageView() {
           </div>
         </div>
       </section>
+
+      {/* Season collection carousel */}
+      <SeasonCarousel />
 
       {/* 2. Featured Collections */}
       <section className="wf-container py-20 lg:py-24">
