@@ -48,6 +48,16 @@ import {
   inToCm,
   resolveBackendMediaUrl,
 } from "@/utils/format";
+import {
+  MEASUREMENT_KEYS,
+  getMeasurementRange,
+  parseValidMeasurements,
+  validateMeasurementDrafts,
+  validateMeasurementField,
+  validatePhotoFile,
+  type MeasurementDrafts,
+  type MeasurementErrors,
+} from "@/utils/measurement-validation";
 
 const TRYON_JOB_STORAGE_KEY = "wefive-tryon-job";
 
@@ -60,6 +70,24 @@ const DEFAULT_MEASUREMENTS_CM: BodyMeasurements = {
   shoulder: 43,
 };
 
+function toMeasurementDrafts(values: BodyMeasurements): MeasurementDrafts {
+  return {
+    height: String(values.height),
+    weight: String(values.weight),
+    chest: String(values.chest),
+    waist: String(values.waist),
+    hip: String(values.hip),
+    shoulder: String(values.shoulder),
+  };
+}
+
+function convertDraftValue(raw: string, convert: (val: number) => number): string {
+  if (raw.trim() === "") return "";
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return raw;
+  return String(convert(parsed));
+}
+
 export function AiSizeAssistantView() {
   const searchParams = useSearchParams();
   const initialProductSlug = searchParams.get("product");
@@ -71,6 +99,13 @@ export function AiSizeAssistantView() {
   const [unit, setUnit] = useState<MeasurementUnit>("cm");
   const [preferredFit, setPreferredFit] = useState<PreferredFit>("regular");
   const [measurements, setMeasurements] = useState<BodyMeasurements>(DEFAULT_MEASUREMENTS_CM);
+  const [measurementDrafts, setMeasurementDrafts] = useState<MeasurementDrafts>(
+    toMeasurementDrafts(DEFAULT_MEASUREMENTS_CM),
+  );
+  const [measurementErrors, setMeasurementErrors] = useState<MeasurementErrors>({});
+  const [touchedMeasurements, setTouchedMeasurements] = useState<
+    Partial<Record<keyof BodyMeasurements, boolean>>
+  >({});
   const [recommendation, setRecommendation] = useState<FittingRecommendationResponse | null>(null);
   const [inspectedSize, setInspectedSize] = useState<GarmentSize>("M");
   const [compareSize, setCompareSize] = useState<GarmentSize | null>(null);
@@ -111,7 +146,10 @@ export function AiSizeAssistantView() {
       accountService
         .getMeasurements()
         .then((res) => {
-          if (res.data) setMeasurements(res.data);
+          if (res.data) {
+            setMeasurements(res.data);
+            setMeasurementDrafts(toMeasurementDrafts(res.data));
+          }
         })
         .catch(() => {});
     }
@@ -208,39 +246,107 @@ export function AiSizeAssistantView() {
 
   useEffect(() => {
     if (!selectedProductId) return;
+    const complete = parseValidMeasurements(measurementDrafts, unit);
+    if (!complete) return;
     const t = setTimeout(() => {
-      void runRecommendation(selectedProductId, unit, preferredFit, measurements);
+      void runRecommendation(selectedProductId, unit, preferredFit, complete);
     }, 280);
     return () => clearTimeout(t);
-  }, [selectedProductId, unit, preferredFit, measurements, runRecommendation]);
+  }, [selectedProductId, unit, preferredFit, measurementDrafts, runRecommendation]);
+
+  const showMeasurementErrors = (drafts: MeasurementDrafts, nextUnit: MeasurementUnit) => {
+    const errors = validateMeasurementDrafts(drafts, nextUnit);
+    setMeasurementErrors(errors);
+    setTouchedMeasurements({
+      height: true,
+      weight: true,
+      chest: true,
+      waist: true,
+      hip: true,
+      shoulder: true,
+    });
+    return errors;
+  };
 
   const toggleUnit = (nextUnit: MeasurementUnit) => {
     if (nextUnit === unit) return;
     const convert = (val: number) => (nextUnit === "in" ? cmToIn(val) : inToCm(val));
+    const convertWeight = (val: number) =>
+      nextUnit === "in" ? Math.round(val * 2.20462) : Math.round(val / 2.20462);
     setMeasurements((prev) => ({
       height: convert(prev.height),
-      weight:
-        nextUnit === "in"
-          ? Math.round(prev.weight * 2.20462)
-          : Math.round(prev.weight / 2.20462),
+      weight: convertWeight(prev.weight),
       chest: convert(prev.chest),
       waist: convert(prev.waist),
       hip: convert(prev.hip),
       shoulder: convert(prev.shoulder),
     }));
+    const nextDrafts = {
+      height: convertDraftValue(measurementDrafts.height, convert),
+      weight: convertDraftValue(measurementDrafts.weight, convertWeight),
+      chest: convertDraftValue(measurementDrafts.chest, convert),
+      waist: convertDraftValue(measurementDrafts.waist, convert),
+      hip: convertDraftValue(measurementDrafts.hip, convert),
+      shoulder: convertDraftValue(measurementDrafts.shoulder, convert),
+    };
+    setMeasurementDrafts(nextDrafts);
+    if (Object.keys(measurementErrors).length > 0) {
+      setMeasurementErrors(validateMeasurementDrafts(nextDrafts, nextUnit));
+    }
     setUnit(nextUnit);
   };
 
+  const refreshFieldErrors = (
+    drafts: MeasurementDrafts,
+    field: keyof BodyMeasurements,
+    raw: string,
+  ) => {
+    const nextDrafts = { ...drafts, [field]: raw };
+    const allFilled = MEASUREMENT_KEYS.every((key) => nextDrafts[key].trim() !== "");
+    if (allFilled) {
+      setMeasurementErrors(validateMeasurementDrafts(nextDrafts, unit));
+      return;
+    }
+    setMeasurementErrors((prev) => {
+      const next = { ...prev };
+      const error = validateMeasurementField(field, raw, unit);
+      if (error) next[field] = error;
+      else delete next[field];
+      return next;
+    });
+  };
+
   const handleFieldChange = (field: keyof BodyMeasurements, raw: string) => {
-    const val = parseFloat(raw);
-    if (Number.isNaN(val)) return;
+    setMeasurementDrafts((prev) => ({ ...prev, [field]: raw }));
+    if (touchedMeasurements[field]) {
+      refreshFieldErrors(measurementDrafts, field, raw);
+    }
+    if (raw.trim() === "") return;
+    const val = Number(raw);
+    if (!Number.isFinite(val)) return;
+    if (validateMeasurementField(field, raw, unit)) return;
     setMeasurements((prev) => ({ ...prev, [field]: val }));
   };
 
+  const handleFieldBlur = (field: keyof BodyMeasurements, raw: string) => {
+    setTouchedMeasurements((prev) => ({ ...prev, [field]: true }));
+    refreshFieldErrors(measurementDrafts, field, raw);
+  };
+
   const handleSaveMeasurements = async () => {
+    const errors = showMeasurementErrors(measurementDrafts, unit);
+    if (Object.keys(errors).length > 0) {
+      notify("Enter measurements in a human range before saving.", "error");
+      return;
+    }
+    const complete = parseValidMeasurements(measurementDrafts, unit);
+    if (!complete) {
+      notify("Enter all measurements before saving.", "error");
+      return;
+    }
     setSaving(true);
     try {
-      const res = await accountService.saveMeasurements(measurements);
+      const res = await accountService.saveMeasurements(complete);
       notify(
         res.__adapterMode === "preview"
           ? "Measurements saved in local preview session."
@@ -257,9 +363,23 @@ export function AiSizeAssistantView() {
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const photoError = validatePhotoFile(file);
+    if (photoError) {
+      setPhotoStatus(photoError);
+      e.target.value = "";
+      return;
+    }
+    const heightError = validateMeasurementField("height", measurementDrafts.height, unit);
+    if (heightError) {
+      setTouchedMeasurements((prev) => ({ ...prev, height: true }));
+      setMeasurementErrors((prev) => ({ ...prev, height: heightError }));
+      setPhotoStatus("Enter a human height before estimating from a photo.");
+      e.target.value = "";
+      return;
+    }
     const fd = new FormData();
     fd.append("frontPhoto", file);
-    fd.append("height", String(measurements.height));
+    fd.append("height", measurementDrafts.height.trim());
     fd.append("unit", unit);
     try {
       const res = await fittingService.uploadBodyPhotoForEstimate(fd);
@@ -289,6 +409,16 @@ export function AiSizeAssistantView() {
   const handleTryOnPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const photoError = validatePhotoFile(file);
+    if (photoError) {
+      setTryOnStatus({
+        status: "failed",
+        provider: "FASHN VTON v1.5",
+        message: photoError,
+      });
+      e.target.value = "";
+      return;
+    }
     setPreviewFromFile(file);
   };
 
@@ -475,25 +605,44 @@ export function AiSizeAssistantView() {
                 { key: "chest", label: `Chest / Bust (${unit})` },
                 { key: "waist", label: `Waist (${unit})` },
                 { key: "hip", label: `Hips (${unit})` },
-              ].map((field) => (
-                <div key={field.key}>
-                  <label className="block text-[10.5px] text-[#6b6862] mb-1">
-                    {field.label}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    value={measurements[field.key as keyof BodyMeasurements]}
-                    onChange={(e) =>
-                      handleFieldChange(
-                        field.key as keyof BodyMeasurements,
-                        e.target.value,
-                      )
-                    }
-                    className="w-full h-10 px-3 border border-[#e5e2dc] text-xs font-medium outline-none focus:border-[#111111]"
-                  />
-                </div>
-              ))}
+              ].map((field) => {
+                const key = field.key as keyof BodyMeasurements;
+                const range = getMeasurementRange(key, unit);
+                const error = measurementErrors[key];
+                const errorId = `measure-${key}-error`;
+                return (
+                  <div key={field.key}>
+                    <label
+                      htmlFor={`measure-${key}`}
+                      className="block text-[10.5px] text-[#6b6862] mb-1"
+                    >
+                      {field.label}
+                    </label>
+                    <input
+                      id={`measure-${key}`}
+                      type="number"
+                      inputMode="decimal"
+                      step="0.5"
+                      min={range.min}
+                      max={range.max}
+                      value={measurementDrafts[key]}
+                      onChange={(e) => handleFieldChange(key, e.target.value)}
+                      onBlur={(e) => handleFieldBlur(key, e.target.value)}
+                      aria-invalid={Boolean(error)}
+                      aria-describedby={error ? errorId : undefined}
+                      className={cn(
+                        "w-full h-10 px-3 border text-xs font-medium outline-none focus:border-[#111111]",
+                        error ? "border-[#8a3b32]" : "border-[#e5e2dc]",
+                      )}
+                    />
+                    {error && (
+                      <p id={errorId} className="mt-1 text-[10.5px] leading-snug text-[#8a3b32]">
+                        {error}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <div>
@@ -523,14 +672,24 @@ export function AiSizeAssistantView() {
               <Button
                 fullWidth
                 loading={calculating}
-                onClick={() =>
+                onClick={() => {
+                  const errors = showMeasurementErrors(measurementDrafts, unit);
+                  if (Object.keys(errors).length > 0) {
+                    notify("Enter measurements in a human range before calculating fit.", "error");
+                    return;
+                  }
+                  const complete = parseValidMeasurements(measurementDrafts, unit);
+                  if (!complete) {
+                    notify("Enter all measurements before calculating fit.", "error");
+                    return;
+                  }
                   void runRecommendation(
                     selectedProductId,
                     unit,
                     preferredFit,
-                    measurements,
-                  )
-                }
+                    complete,
+                  );
+                }}
               >
                 <Ruler className="w-3.5 h-3.5" />
                 Calculate Fit

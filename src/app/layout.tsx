@@ -6,6 +6,7 @@ import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { PreviewModeBanner } from "@/components/common/PreviewModeBanner";
+import { InlineScript } from "@/components/common/InlineScript";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,6 +32,75 @@ export const metadata: Metadata = {
     "Architectural technical sportswear engineered for composure in motion. Explore sculpted essentials, weather-shielded outerwear, and interactive AI Size Guidance.",
 };
 
+const STRIP_LOCATOR_TARGET_ATTRS = `
+(function () {
+  var attr = "data-locator-target";
+  var proto = Element.prototype;
+  var originalSetAttribute = proto.setAttribute;
+  var originalSetAttributeNS = proto.setAttributeNS;
+  var originalToggleAttribute = proto.toggleAttribute;
+  function isLocator(name) {
+    return String(name).toLowerCase() === attr;
+  }
+  proto.setAttribute = function (name, value) {
+    if (isLocator(name)) return;
+    return originalSetAttribute.call(this, name, value);
+  };
+  proto.setAttributeNS = function (namespace, name, value) {
+    if (isLocator(name)) return;
+    return originalSetAttributeNS.call(this, namespace, name, value);
+  };
+  if (originalToggleAttribute) {
+    proto.toggleAttribute = function (name, force) {
+      if (isLocator(name)) return false;
+      return originalToggleAttribute.call(this, name, force);
+    };
+  }
+  function strip(node) {
+    if (node && node.nodeType === 1 && node.hasAttribute(attr)) {
+      node.removeAttribute(attr);
+    }
+  }
+  function stripTree(root) {
+    if (!root) return;
+    strip(root);
+    if (root.querySelectorAll) {
+      root.querySelectorAll("[" + attr + "]").forEach(strip);
+    }
+  }
+  stripTree(document.documentElement);
+  var observer = new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      var mutation = mutations[i];
+      if (mutation.type === "attributes") strip(mutation.target);
+      for (var j = 0; j < mutation.addedNodes.length; j++) {
+        stripTree(mutation.addedNodes[j]);
+      }
+    }
+  });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: [attr],
+    childList: true,
+    subtree: true,
+  });
+  function stop() {
+    stripTree(document.documentElement);
+    observer.disconnect();
+    proto.setAttribute = originalSetAttribute;
+    proto.setAttributeNS = originalSetAttributeNS;
+    if (originalToggleAttribute) proto.toggleAttribute = originalToggleAttribute;
+  }
+  if (document.readyState === "complete") {
+    setTimeout(stop, 1500);
+  } else {
+    window.addEventListener("load", function () {
+      setTimeout(stop, 1500);
+    });
+  }
+})();
+`;
+
 export default function RootLayout({
   children,
 }: {
@@ -40,8 +110,15 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${jakarta.variable} ${cormorant.variable} antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-screen flex flex-col bg-white text-[#111111] overflow-x-clip">
+      <head>
+        <InlineScript html={STRIP_LOCATOR_TARGET_ATTRS} />
+      </head>
+      <body
+        className="min-h-screen flex flex-col bg-white text-[#111111] overflow-x-clip"
+        suppressHydrationWarning
+      >
         <StorefrontProviders>
           <Header />
           <main className="flex-1">{children}</main>
