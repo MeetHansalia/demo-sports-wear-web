@@ -89,7 +89,7 @@ export function HomepageView() {
 
   return (
     <div className="overflow-x-clip">
-      {/* 1. Primary Hero Banner */}
+      {/* 1. Primary Hero Banner
       <section className="relative h-[80vh] min-h-[560px] max-h-[860px] w-full overflow-hidden bg-[#1e1e1c]">
         <img
           src={data.hero.image}
@@ -133,7 +133,6 @@ export function HomepageView() {
           </motion.div>
         </div>
 
-        {/* Minimal bottom editorial strip */}
         <div className="hidden sm:block absolute bottom-6 left-0 right-0 z-10">
           <div className="wf-container flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-white/75">
             <span>Engineered in Recycled Technical Yarns</span>
@@ -141,11 +140,12 @@ export function HomepageView() {
           </div>
         </div>
       </section>
+      */}
 
       {/* Season collection carousel */}
       <SeasonCarousel />
 
-      {/* 2. Featured Collections */}
+      {/* 2. Featured Collections
       <section className="wf-container py-20 lg:py-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -197,6 +197,7 @@ export function HomepageView() {
           ))}
         </div>
       </section>
+      */}
 
       {/* 3. New Arrivals */}
       <section className="border-t border-[#e5e2dc] bg-[#faf9f7]">
@@ -229,9 +230,10 @@ export function HomepageView() {
 
       <LookScrollSection
         products={[...data.newArrivals, ...data.bestSellers, ...data.featuredProducts]}
+        activities={data.activities}
       />
 
-      {/* 4. Promotional Editorial Banner (Athletifreak-inspired visual pacing) */}
+      {/* 4. Promotional Editorial Banner (Athletifreak-inspired visual pacing)
       {data.secondaryBanners[0] && (
         <section className="relative h-[500px] sm:h-[580px] w-full overflow-hidden bg-[#2b231e]">
           <img
@@ -272,8 +274,9 @@ export function HomepageView() {
           </div>
         </section>
       )}
+      */}
 
-      {/* 5. Best Sellers */}
+      {/* 5. Best Sellers
       <section className="wf-container py-20 lg:py-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -299,43 +302,9 @@ export function HomepageView() {
           ))}
         </div>
       </section>
+      */}
 
-      {/* 6. Shop by Activity */}
-      <section className="bg-[#111111] text-white">
-        <div className="wf-container py-20 lg:py-24">
-          <div className="mb-10">
-            <p className="wf-kicker text-white/55">Engineered For</p>
-            <h2 className="text-2xl sm:text-4xl font-medium tracking-tight mt-1.5">
-              Shop by Activity
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {data.activities.map((act) => (
-              <Link key={act.slug} href={act.href} className="group block">
-                <div className="aspect-[3/4] overflow-hidden bg-[#1e1e1c] relative">
-                  <img
-                    src={act.image}
-                    alt={act.name}
-                    className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5">
-                    <h3 className="text-lg font-medium flex items-center justify-between">
-                      {act.name}
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                    </h3>
-                    <p className="text-xs text-white/75 mt-1.5 leading-relaxed">
-                      {act.description}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Shop by Colour */}
+      {/* 7. Shop by Colour
       <section className="wf-container py-20 lg:py-24">
         <div className="text-center max-w-xl mx-auto mb-12">
           <p className="wf-kicker text-[#6b6862]">Tonal Uniforms</p>
@@ -369,8 +338,9 @@ export function HomepageView() {
           ))}
         </div>
       </section>
+      */}
 
-      {/* 8. Fabric Technology (with Recharts visualization) */}
+      {/* 8. Fabric Technology (with Recharts visualization)
       <section className="border-t border-b border-[#e5e2dc] bg-[#f7f6f3]">
         <div className="wf-container py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
@@ -460,6 +430,7 @@ export function HomepageView() {
           </div>
         </div>
       </section>
+      */}
 
       {/* 9. Interactive AI Size Assistant Callout */}
       <section className="wf-container py-20 lg:py-24">
@@ -550,7 +521,7 @@ export function HomepageView() {
         </div>
       </section>
 
-      {/* 11. Featured Products */}
+      {/* 11. Featured Products
       <section className="wf-container py-20 lg:py-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -576,6 +547,7 @@ export function HomepageView() {
           ))}
         </div>
       </section>
+      */}
 
       {/* 12. Customer Testimonials */}
       <section className="border-t border-[#e5e2dc] bg-[#f7f6f3]">
@@ -617,7 +589,7 @@ export function HomepageView() {
         </div>
       </section>
 
-      {/* 13. Social Gallery */}
+      {/* 13. Social Gallery
       <section className="wf-container py-20 lg:py-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -658,6 +630,7 @@ export function HomepageView() {
           ))}
         </div>
       </section>
+      */}
 
       {/* 14. Newsletter Band */}
       <section className="border-t border-[#e5e2dc] bg-[#f7f6f3]">

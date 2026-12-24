@@ -21,7 +21,6 @@ const RAIL_ART: Record<string, { key: string; front: number; side: number; top: 
   "transit-matte-duffle-38l": { key: "bag", front: 152, side: 133, top: 85 },
 };
 
-const ART_H = 430;
 const AUTOPLAY_MS = 3200;
 const MANUAL_PAUSE_MS = 5000;
 
@@ -114,7 +113,8 @@ export function RailShowcase({ products }: { products: Product[] }) {
     notify(`Added ${selected.name} (${size}) to bag`, "success");
   };
 
-  const imageArea = Math.max(ART_H * sideScale, ART_H * centerScale * 0.72) + 12;
+  const tallest = Math.max(...items.map((product) => RAIL_ART[product.slug].front * centerScale * 1.25));
+  const imageArea = tallest + 4;
   const stageHeight = imageArea + 78;
 
   const productAt = (slot: number) => items[wrapIndex(slot, items.length)];
@@ -150,14 +150,14 @@ export function RailShowcase({ products }: { products: Product[] }) {
             "radial-gradient(120% 80% at 50% 18%, #f7f6f3 0%, #eeece7 46%, #e7e4de 100%)",
         }}
       />
-      <div className="relative mx-auto max-w-[1280px] px-4 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
+      <div className="relative mx-auto max-w-[1280px] px-4 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-6">
         <p className="text-center text-[11px] font-medium uppercase tracking-[0.22em] text-[#5f5c56] sm:text-xs">
           The Collection <span className="px-2 text-[#b7b2a8]">|</span> Premium Performance
         </p>
 
         <div
           ref={stageRef}
-          className="relative mx-auto mt-6 w-full touch-pan-y select-none sm:mt-8"
+          className="relative mx-auto mt-3 w-full touch-pan-y select-none sm:mt-4"
           style={{ height: stageHeight }}
         >
           <div className="absolute inset-0 overflow-x-clip">

@@ -4,14 +4,15 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { RailShowcase } from "./RailShowcase";
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useToast } from "@/contexts/ToastContext";
-import type { GarmentSize, Product } from "@/types/api";
+import type { ActivityTile, GarmentSize, Product } from "@/types/api";
 import { formatCurrency } from "@/utils/format";
 
 interface LookScrollSectionProps {
   products: Product[];
+  activities?: ActivityTile[];
 }
 
 const LOOK_MODELS = [
@@ -74,7 +75,7 @@ function uniqueProducts(products: Product[]) {
   });
 }
 
-export function LookScrollSection({ products }: LookScrollSectionProps) {
+export function LookScrollSection({ products, activities = [] }: LookScrollSectionProps) {
   const railRef = useRef<HTMLDivElement | null>(null);
   const { addItem } = useCart();
   const { notify } = useToast();
@@ -171,7 +172,7 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
           <div className="flex items-end justify-between gap-4 px-5 pt-4 pb-2 sm:px-8 sm:pt-6 sm:pb-3">
             <div>
               <p className="wf-kicker text-[#6b6862]">Now showing</p>
-              <h2 className="mt-1.5 text-2xl font-medium tracking-tight sm:text-4xl">In This Look</h2>
+              <h2 className="mt-1.5 text-2xl font-medium tracking-tight sm:text-4xl">Featured Collection</h2>
             </div>
             <p className="text-[11px] uppercase tracking-[0.16em] text-[#6b6862]">
               {String(shownLook + 1).padStart(2, "0")} / {String(looks.length).padStart(2, "0")}
@@ -319,6 +320,42 @@ export function LookScrollSection({ products }: LookScrollSectionProps) {
             </div>
           </div>
       </div>
+
+      {activities.length > 0 && (
+        <section className="bg-[#111111] text-white">
+          <div className="wf-container py-20 lg:py-24">
+            <div className="mb-10">
+              <p className="wf-kicker text-white/55">Engineered For</p>
+              <h2 className="text-2xl sm:text-4xl font-medium tracking-tight mt-1.5">
+                Shop by Activity
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {activities.map((act) => (
+                <Link key={act.slug} href={act.href} className="group block">
+                  <div className="aspect-[3/4] overflow-hidden bg-[#1e1e1c] relative">
+                    <img
+                      src={act.image}
+                      alt={act.name}
+                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    <div className="absolute bottom-5 left-5 right-5">
+                      <h3 className="text-lg font-medium flex items-center justify-between">
+                        {act.name}
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </h3>
+                      <p className="text-xs text-white/75 mt-1.5 leading-relaxed">
+                        {act.description}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <div ref={railRef}>
         <RailShowcase products={catalogue} />
