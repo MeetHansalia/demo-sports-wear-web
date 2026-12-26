@@ -225,6 +225,7 @@ export function Header() {
             type="button"
             onClick={openDrawer}
             aria-label="Open shopping bag"
+            data-bag-target=""
             className="p-2 text-[#111111] hover:bg-[#f7f6f3] rounded-full transition-colors relative cursor-pointer"
           >
             <ShoppingBag className="w-[18px] h-[18px] stroke-[1.6]" />

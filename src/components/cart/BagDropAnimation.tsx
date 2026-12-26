@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { BagBack, BagFront } from "@/components/fx/ShoppingBagArt";
 
 export interface BagFlightOrigin {
   x: number;
@@ -34,8 +35,18 @@ function ease(value: number) {
   return 1 - Math.pow(1 - t, 3);
 }
 
+function easeInOut(value: number) {
+  const t = clamp(value);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 function mix(from: number, to: number, amount: number) {
   return from + (to - from) * amount;
+}
+
+/** Quadratic curve from 0 to `to`, pulled towards `control` on the way. */
+function curve(control: number, to: number, amount: number) {
+  return 2 * (1 - amount) * amount * control + amount * amount * to;
 }
 
 function mixBox(from: Box, to: Box, amount: number): Box {
@@ -51,14 +62,25 @@ export function BagDropAnimation({ image, playId, origin, onDone }: BagDropAnima
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const [viewport, setViewport] = useState({ w: 1280, h: 800 });
+  const [icon, setIcon] = useState<{ x: number; y: number } | null>(null);
   const [time, setTime] = useState(0);
 
+  // Re-measured on every play so the bag follows the header icon's real position.
   useEffect(() => {
-    const update = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    const update = () => {
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+      const rect = document.querySelector("[data-bag-target]")?.getBoundingClientRect();
+      const visible = rect && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+      setIcon(
+        visible
+          ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+          : null,
+      );
+    };
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, []);
+  }, [playId]);
 
   useEffect(() => {
     if (!image) return;
@@ -84,13 +106,25 @@ export function BagDropAnimation({ image, playId, origin, onDone }: BagDropAnima
   const bag = useMemo(() => {
     const width = Math.min(196, Math.max(148, viewport.w * 0.18));
     const height = width * 1.08;
+    const left = viewport.w / 2 - width / 2;
+    const top =
+      viewport.w < 640 ? Math.round(viewport.h * 0.42) : Math.max(viewport.h * 0.46, viewport.h - height - 72);
+    const boxLeft = left - width * 0.04;
+    const boxTop = top - width * 0.44;
+    // No header icon on screen: fall back to the top-right corner.
+    const target = icon ?? { x: viewport.w - 48, y: 40 };
     return {
       width,
       height,
-      left: viewport.w / 2 - width / 2,
-      top: viewport.w < 640 ? Math.round(viewport.h * 0.42) : Math.max(viewport.h * 0.46, viewport.h - height - 72),
+      left,
+      top,
+      boxLeft,
+      boxTop,
+      // Distance from the centre of the drawn bag to the centre of the icon.
+      flyX: target.x - (boxLeft + width * 0.56),
+      flyY: target.y - (boxTop + width * 0.7),
     };
-  }, [viewport]);
+  }, [viewport, icon]);
 
   if (!image) return null;
 
@@ -113,15 +147,18 @@ export function BagDropAnimation({ image, playId, origin, onDone }: BagDropAnima
 
   const inside: Box = {
     x: bag.left + bag.width * 0.27,
-    y: bag.top + 36,
+    y: bag.top + bag.width * 0.18,
     w: bag.width * 0.46,
     h: bag.height * 0.4,
   };
 
   const rise = ease(time / 0.42);
-  const leave = ease((time - 1.95) / 0.5);
-  const bagY = mix(viewport.h * 0.42, 0, rise) + mix(0, viewport.h * 0.38, leave);
-  const bagOpacity = time < 1.95 ? rise : 1 - leave;
+  // Once the garment is inside, the bag curves right and up into the header icon.
+  const fly = easeInOut((time - 1.5) / 0.85);
+  const bagX = curve(bag.flyX * 0.7, bag.flyX, fly);
+  const bagY = mix(viewport.h * 0.42, 0, rise) + curve(bag.flyY * 0.25, bag.flyY, fly);
+  const bagScale = mix(1, 0.12, fly);
+  const bagOpacity = time < 1.5 ? rise : 1 - clamp((time - 2.25) / 0.17);
 
   let garment = start;
   let garmentOpacity = 0;
@@ -130,11 +167,25 @@ export function BagDropAnimation({ image, playId, origin, onDone }: BagDropAnima
     garmentOpacity = 1;
   } else if (time >= 0.9 && time < 1.5) {
     garment = mixBox(hover, inside, ease((time - 0.9) / 0.6));
-    garmentOpacity = 1 - ease((time - 1.22) / 0.28);
+    // Stays solid until the front of the bag has covered it.
+    garmentOpacity = 1 - clamp((time - 1.38) / 0.12);
   }
+
+  // Shared by both halves so they move as one bag with the garment in between.
+  const bagStyle: React.CSSProperties = {
+    left: bag.boxLeft,
+    top: bag.boxTop,
+    width: bag.width * 1.12,
+    opacity: bagOpacity,
+    transform: `translate(${bagX}px, ${bagY}px) scale(${bagScale})`,
+  };
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[80]" aria-hidden="true">
+      <div className="absolute z-0" style={bagStyle}>
+        <BagBack />
+      </div>
+
       {garmentOpacity > 0 && (
         <img
           src={image}
@@ -150,113 +201,8 @@ export function BagDropAnimation({ image, playId, origin, onDone }: BagDropAnima
         />
       )}
 
-      <div
-        className="absolute z-20"
-        style={{
-          left: bag.left - bag.width * 0.04,
-          top: bag.top - 86,
-          width: bag.width * 1.12,
-          opacity: bagOpacity,
-          transform: `translateY(${bagY}px)`,
-        }}
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 240 300"
-          className="block h-auto w-full overflow-visible"
-        >
-          <defs>
-            <linearGradient id="bag-front" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="0.55" stopColor="#f6f4f0" />
-              <stop offset="1" stopColor="#e4e0d8" />
-            </linearGradient>
-            <linearGradient id="bag-side" x1="0" y1="0" x2="1" y2="0.2">
-              <stop offset="0" stopColor="#cfc9bf" />
-              <stop offset="0.42" stopColor="#e7e3dc" />
-              <stop offset="1" stopColor="#c8c2b8" />
-            </linearGradient>
-            <linearGradient id="bag-inside" x1="0" y1="0" x2="0.3" y2="1">
-              <stop offset="0" stopColor="#8f887e" />
-              <stop offset="0.55" stopColor="#b8b1a6" />
-              <stop offset="1" stopColor="#d6d0c6" />
-            </linearGradient>
-            <filter id="bag-shadow" x="-30%" y="-20%" width="160%" height="150%">
-              <feDropShadow dx="2" dy="12" stdDeviation="8" floodColor="#111111" floodOpacity="0.2" />
-            </filter>
-          </defs>
-
-          <g filter="url(#bag-shadow)">
-            <path d="M70 88 L200 100 L200 254 L70 242 Z" fill="#ece9e3" />
-            <path d="M24 114 L70 88 L200 100 L154 128 Z" fill="url(#bag-inside)" />
-            <path d="M70 88 L200 100 L188 114 L80 104 Z" fill="#9d968b" />
-            <path d="M24 114 L70 88 L78 104 L36 126 Z" fill="#aaa398" />
-            <path d="M36 122 L80 104 L188 114 L146 134 Z" fill="#7d766c" />
-
-            <path d="M154 128 L200 100 L200 266 L154 294 Z" fill="url(#bag-side)" />
-            <path d="M154 142 L200 114" stroke="#b7b0a6" strokeWidth="1.3" />
-            <path d="M177 114 L177 280" stroke="#bfb8ad" strokeWidth="1.2" />
-
-            <path d="M24 114 L154 128 L154 294 L24 280 Z" fill="url(#bag-front)" />
-            <path d="M24 114 L154 128 L154 142 L24 128 Z" fill="#f1eee8" />
-            <path d="M24 128 L154 142" stroke="#d0c9bf" strokeWidth="1.3" />
-            <path d="M154 128 L154 294" stroke="#c3bcb1" strokeWidth="1.5" />
-            <path d="M24 114 L24 280" stroke="#ffffff" strokeWidth="1.5" />
-
-            <ellipse cx="54" cy="140" rx="7" ry="4.2" fill="#e2ddd4" stroke="#c7c0b5" strokeWidth="0.9" />
-            <ellipse cx="128" cy="148" rx="7" ry="4.2" fill="#e2ddd4" stroke="#c7c0b5" strokeWidth="0.9" />
-
-            <path
-              d="M92 102 C100 36 146 30 128 148"
-              fill="none"
-              stroke="#4d4a44"
-              strokeWidth="6.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M92 102 C100 36 146 30 128 148"
-              fill="none"
-              stroke="#ddd8cf"
-              strokeWidth="3.1"
-              strokeLinecap="round"
-              strokeDasharray="2.1 2.4"
-            />
-
-            <path
-              d="M54 140 C44 28 130 32 176 112"
-              fill="none"
-              stroke="#45423c"
-              strokeWidth="6.8"
-              strokeLinecap="round"
-            />
-            <path
-              d="M54 140 C44 28 130 32 176 112"
-              fill="none"
-              stroke="#e2ddd5"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeDasharray="2.1 2.4"
-            />
-
-            <circle cx="54" cy="140" r="2.6" fill="#35322d" />
-            <circle cx="128" cy="148" r="2.6" fill="#35322d" />
-            <circle cx="92" cy="102" r="2.2" fill="#35322d" />
-            <circle cx="176" cy="112" r="2.2" fill="#35322d" />
-
-            <text
-              x="89"
-              y="214"
-              textAnchor="middle"
-              fill="#111111"
-              fontSize="20"
-              fontWeight="600"
-              letterSpacing="3.2"
-              transform="matrix(1 0.108 0 1 0 -9.6)"
-            >
-              WE FIVE
-            </text>
-          </g>
-        </svg>
+      <div className="absolute z-20" style={bagStyle}>
+        <BagFront />
       </div>
     </div>
   );
