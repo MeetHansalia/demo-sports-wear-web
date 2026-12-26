@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2 } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { AutoGrid } from "@/components/fx/AutoGrid";
+import { Headline } from "@/components/fx/Headline";
 import { useCart } from "@/contexts/CartContext";
 import { useToast } from "@/contexts/ToastContext";
 import type { GarmentSize } from "@/types/api";
@@ -37,9 +39,24 @@ export default function CartPage() {
     <div className="wf-container py-12 lg:py-16">
       <div className="border-b border-[#e5e2dc] pb-6 mb-10">
         <p className="wf-kicker text-[#6b6862]">Review Your Uniform</p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight mt-1">
-          Shopping Bag ({cart.itemCount})
-        </h1>
+        <Headline
+          as="h1"
+          text={`Shopping Bag (${cart.itemCount})`}
+          className="text-3xl sm:text-4xl font-medium tracking-tight mt-1"
+        />
+        {cart.items.length > 0 && (
+          <div className="mt-4 h-[2px] w-full bg-[#1b1e19] overflow-hidden">
+            <div
+              className="h-full bg-[#ccff00] transition-[width] duration-300"
+              style={{
+                width: `${Math.min(
+                  100,
+                  ((cart.subtotal - cart.discountAmount) / cart.freeShippingThreshold) * 100,
+                )}%`,
+              }}
+            />
+          </div>
+        )}
       </div>
 
       {cart.items.length === 0 ? (
@@ -55,7 +72,7 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-          <div className="lg:col-span-8 divide-y divide-[#e5e2dc] border-t border-b border-[#e5e2dc]">
+          <AutoGrid className="lg:col-span-8 divide-y divide-[#e5e2dc] border-t border-b border-[#e5e2dc]">
             {cart.items.map((item) => (
               <div key={item.id} className="py-6 flex gap-5">
                 <Link
@@ -149,7 +166,7 @@ export default function CartPage() {
                 </div>
               </div>
             ))}
-          </div>
+          </AutoGrid>
 
           <aside className="lg:col-span-4">
             <div className="border border-[#e5e2dc] bg-[#f7f6f3] p-6 sm:p-7 space-y-5 sticky top-[128px]">

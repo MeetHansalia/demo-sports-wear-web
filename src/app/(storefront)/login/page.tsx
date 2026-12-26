@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 
@@ -49,7 +50,7 @@ function LoginInner() {
     <div className="wf-container py-16 lg:py-24 max-w-md mx-auto">
       <div className="text-center mb-8">
         <p className="wf-kicker text-[#6b6862]">Member Access</p>
-        <h1 className="text-3xl font-medium tracking-tight mt-1.5">Sign In</h1>
+        <Headline as="h1" text="Sign In" className="text-3xl font-medium tracking-tight mt-1.5" />
         <p className="text-xs text-[#6b6862] mt-2">
           Access saved measurements, order tracking, wishlist, and loyalty rewards.
         </p>

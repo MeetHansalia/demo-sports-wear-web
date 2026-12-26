@@ -33,14 +33,14 @@ export function AnnouncementBar() {
   const active = items[index];
   if (!active) {
     return (
-      <div className="bg-[#111111] text-white h-9 flex items-center justify-center text-[10.5px] tracking-[0.14em] uppercase px-4">
+      <div className="bg-[#070807] text-[#ccff00] h-9 flex items-center justify-center text-[10.5px] tracking-[0.14em] uppercase px-4 border-b border-[#ccff00]/20">
         Quiet Power Within · Express Shipping Above ₹3,999
       </div>
     );
   }
 
   return (
-    <div className="bg-[#111111] text-white h-9 relative flex items-center justify-center px-10 overflow-hidden">
+    <div className="bg-[#070807] text-[#ccff00] h-9 relative flex items-center justify-center px-10 overflow-hidden border-b border-[#ccff00]/20">
       {items.length > 1 && (
         <button
           type="button"

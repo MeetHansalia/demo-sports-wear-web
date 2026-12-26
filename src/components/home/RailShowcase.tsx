@@ -151,8 +151,8 @@ export function RailShowcase({ products }: { products: Product[] }) {
         }}
       />
       <div className="relative mx-auto max-w-[1280px] px-4 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-6">
-        <p className="text-center text-[11px] font-medium uppercase tracking-[0.22em] text-[#5f5c56] sm:text-xs">
-          The Collection <span className="px-2 text-[#b7b2a8]">|</span> Premium Performance
+        <p className="text-center text-[11px] font-medium uppercase tracking-[0.22em] text-black sm:text-xs">
+          The Collection <span className="px-2 text-black">|</span> Premium Performance
         </p>
 
         <div
@@ -278,13 +278,13 @@ export function RailShowcase({ products }: { products: Product[] }) {
                         className="pointer-events-none absolute left-0 right-0 z-[3] flex flex-col items-center px-1 text-center"
                         style={{ top: imageArea + 10 }}
                       >
-                        <span className={`block w-full truncate font-medium text-[#1d1c1a] ${focused ? "text-sm sm:text-base" : "text-[10px] sm:text-xs"}`}>
+                        <span className={`block w-full truncate font-medium text-black ${focused ? "text-sm sm:text-base" : "text-[10px] sm:text-xs"}`}>
                           {product.name}
                         </span>
-                        <span className={`mt-0.5 block w-full truncate text-[#6b6862] ${focused ? "text-[11px] sm:text-xs" : "text-[9px] sm:text-[10px]"}`}>
+                        <span className={`mt-0.5 block w-full truncate text-black ${focused ? "text-[11px] sm:text-xs" : "text-[9px] sm:text-[10px]"}`}>
                           {product.subtitle}
                         </span>
-                        <span className={`mt-0.5 block text-[#1d1c1a] ${focused ? "text-xs sm:text-sm" : "text-[10px] sm:text-[11px]"}`}>
+                        <span className={`mt-0.5 block text-black ${focused ? "text-xs sm:text-sm" : "text-[10px] sm:text-[11px]"}`}>
                           {formatCurrency(product.price, product.currency)}
                         </span>
                       </span>
@@ -330,7 +330,7 @@ export function RailShowcase({ products }: { products: Product[] }) {
           <button
             type="button"
             onClick={() => void addSelected()}
-            className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1d1c1a] underline-offset-4 hover:underline"
+            className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-black underline-offset-4 hover:underline"
           >
             Add to bag
           </button>

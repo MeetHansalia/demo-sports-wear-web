@@ -97,7 +97,7 @@ export function CartDrawer() {
                 </p>
                 <div className="h-[2px] w-full bg-[#dedad2] overflow-hidden">
                   <div
-                    className="h-full bg-[#111111] transition-all duration-300"
+                    className="h-full bg-[#ccff00] transition-all duration-300"
                     style={{ width: `${Math.max(4, shippingProgress)}%` }}
                   />
                 </div>

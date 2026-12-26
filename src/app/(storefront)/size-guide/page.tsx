@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Ruler } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { cmToIn, cn } from "@/utils/format";
 
 const WOMEN_ROWS = [
@@ -37,9 +38,7 @@ export default function SizeGuidePage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#e5e2dc] pb-8">
         <div>
           <p className="wf-kicker text-[#6b6862]">Fit Reference</p>
-          <h1 className="text-3xl sm:text-5xl font-medium tracking-tight mt-1.5">
-            Size Guide
-          </h1>
+          <Headline as="h1" text="Size Guide" className="text-3xl sm:text-5xl font-medium tracking-tight mt-1.5" />
           <p className="text-xs sm:text-sm text-[#6b6862] mt-2.5 max-w-xl">
             Body measurement ranges across WE FIVE Sculpt, Compression, Fitted, and Relaxed silhouettes.
           </p>

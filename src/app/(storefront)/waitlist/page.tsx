@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Check } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { useToast } from "@/contexts/ToastContext";
 import { storefrontService } from "@/services/storefront.service";
 
@@ -46,9 +47,7 @@ export default function WaitlistPage() {
     <div className="wf-container py-16 lg:py-24 max-w-lg mx-auto">
       <div className="text-center mb-8">
         <p className="wf-kicker text-[#6b6862]">Early Access</p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight mt-2">
-          Join the Waitlist
-        </h1>
+        <Headline as="h1" text="Join the Waitlist" className="text-3xl sm:text-4xl font-medium tracking-tight mt-2" />
         <p className="text-xs text-[#6b6862] mt-2 leading-relaxed">
           Receive your private link 24 hours before numbered archive capsules open to the public.
         </p>

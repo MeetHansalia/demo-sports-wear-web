@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Check, Info, Package } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { ordersService } from "@/services/orders.service";
 import type { OrderRecord } from "@/types/api";
 import { formatCurrency, formatDate } from "@/utils/format";
@@ -43,11 +44,15 @@ function OrderConfirmationInner() {
         <p className="wf-kicker text-[#6b6862]">
           {order?.persistedToBackend ? "Order Confirmed" : "Demo Order Preview Generated"}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight">
-          {order?.persistedToBackend
-            ? "Thank you for your order."
-            : "Checkout flow completed (Preview Mode)."}
-        </h1>
+        <Headline
+          as="h1"
+          text={
+            order?.persistedToBackend
+              ? "Thank you for your order."
+              : "Checkout flow completed (Preview Mode)."
+          }
+          className="text-3xl sm:text-4xl font-medium tracking-tight"
+        />
         {order && (
           <p className="text-xs font-mono text-[#4a4844]">
             Reference: {order.orderNumber}

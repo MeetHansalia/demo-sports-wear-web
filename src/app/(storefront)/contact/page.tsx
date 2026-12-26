@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Check, Mail, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { useToast } from "@/contexts/ToastContext";
 import { storefrontService } from "@/services/storefront.service";
 
@@ -42,9 +43,11 @@ export default function ContactPage() {
       <div className="lg:col-span-5 space-y-6">
         <div>
           <p className="wf-kicker text-[#6b6862]">Client Care</p>
-          <h1 className="text-3xl sm:text-5xl font-medium tracking-tight mt-2">
-            Contact Us
-          </h1>
+          <Headline
+            as="h1"
+            text="Contact Us"
+            className="text-3xl sm:text-5xl font-medium tracking-tight mt-2"
+          />
           <p className="text-sm text-[#6b6862] mt-3 leading-relaxed">
             Our studio specialists respond to sizing questions, order inquiries, and private appointments within one business day.
           </p>

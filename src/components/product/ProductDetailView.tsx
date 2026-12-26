@@ -23,6 +23,11 @@ import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { ProductCard } from "@/components/product/ProductCard";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
+import { FeatureHotspots } from "@/components/fx/FeatureHotspots";
+import { Headline } from "@/components/fx/Headline";
+import { ProductViewer } from "@/components/fx/ProductViewer";
+import { RiveSlot } from "@/components/fx/RiveSlot";
+import { StickyBuyBar } from "@/components/fx/StickyBuyBar";
 import { useCart } from "@/contexts/CartContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useWishlist } from "@/contexts/WishlistContext";
@@ -258,8 +263,19 @@ export function ProductDetailView({ slug }: { slug: string }) {
               <div className="absolute bottom-4 right-4 bg-white/85 backdrop-blur px-2.5 py-1.5 text-[10px] uppercase tracking-[0.14em] inline-flex items-center gap-1.5 pointer-events-none">
                 <ZoomIn className="w-3 h-3" /> Hover to zoom
               </div>
+              <FeatureHotspots
+                items={[
+                  product.fabric.name,
+                  ...product.highlights,
+                ]}
+              />
             </div>
             <p className="text-[11px] text-[#6b6862] mt-2.5">{product.modelInfo}</p>
+            <ProductViewer
+              slug={product.slug}
+              image={activeMedia?.url || activeColour?.image || ""}
+              name={product.name}
+            />
           </div>
         </div>
 
@@ -275,9 +291,11 @@ export function ProductDetailView({ slug }: { slug: string }) {
                   SKU: {activeVariant?.sku || product.sku}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#111111]">
-                {product.name}
-              </h1>
+              <Headline
+                as="h1"
+                text={product.name}
+                className="text-2xl sm:text-3xl font-medium tracking-tight text-[#111111]"
+              />
               <p className="text-xs sm:text-sm text-[#6b6862] mt-1.5">
                 {product.subtitle}
               </p>
@@ -450,14 +468,23 @@ export function ProductDetailView({ slug }: { slug: string }) {
                   </button>
                 </div>
 
-                <Button
-                  size="lg"
-                  fullWidth
-                  className="h-12"
-                  onClick={() => void handleAddToCart(false)}
-                >
-                  Add to Bag — {formatCurrency(product.price * quantity)}
-                </Button>
+                <div className="relative flex-1">
+                  <div className="pointer-events-none absolute -left-1 -top-1 h-8 w-8 opacity-80">
+                    <RiveSlot
+                      src="/rive/add-to-cart.riv"
+                      label="Add to cart icon"
+                      fallback={<span className="sr-only">Add to cart</span>}
+                    />
+                  </div>
+                  <Button
+                    size="lg"
+                    fullWidth
+                    className="h-12"
+                    onClick={() => void handleAddToCart(false)}
+                  >
+                    Add to Bag — {formatCurrency(product.price * quantity)}
+                  </Button>
+                </div>
 
                 <button
                   type="button"
@@ -829,6 +856,12 @@ export function ProductDetailView({ slug }: { slug: string }) {
       <QuickViewModal
         product={quickViewProduct}
         onClose={() => setQuickViewProduct(null)}
+      />
+
+      <StickyBuyBar
+        label={product.name}
+        priceLabel={formatCurrency(product.price * quantity)}
+        onAdd={() => void handleAddToCart(false)}
       />
     </div>
   );

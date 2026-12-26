@@ -16,6 +16,7 @@ import {
   User,
 } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useWishlist } from "@/contexts/WishlistContext";
@@ -121,7 +122,7 @@ export default function AccountDashboardPage() {
     return (
       <div className="wf-container py-24 text-center max-w-md mx-auto">
         <p className="wf-kicker text-[#6b6862]">Member Portal</p>
-        <h1 className="text-3xl font-medium mt-2">Sign in to your account</h1>
+        <Headline as="h1" text="Sign in to your account" className="text-3xl font-medium mt-2" />
         <p className="text-xs text-[#6b6862] mt-2 leading-relaxed">
           Manage orders, saved AI Fit measurements, addresses, returns, and Quiet Points rewards.
         </p>
@@ -209,9 +210,11 @@ export default function AccountDashboardPage() {
           <p className="wf-kicker text-[#6b6862]">
             {user.tier} Member · Since {formatDate(user.memberSince)}
           </p>
-          <h1 className="text-3xl font-medium tracking-tight mt-1">
-            Welcome, {user.firstName}
-          </h1>
+          <Headline
+            as="h1"
+            text={`Welcome, ${user.firstName}`}
+            className="text-3xl font-medium tracking-tight mt-1"
+          />
           {isPreviewAuth && (
             <p className="text-[11px] text-[#9e6b34] mt-1">
               Local preview session — connect Express API at localhost:5000 for MySQL persistence.

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 
 export const metadata: Metadata = {
   title: "Fabric Guide",
@@ -49,9 +50,7 @@ export default function FabricGuidePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center border-b border-[#e5e2dc] pb-14">
         <div className="lg:col-span-6 space-y-4">
           <p className="wf-kicker text-[#6b6862]">Material Library</p>
-          <h1 className="text-4xl sm:text-5xl font-medium tracking-tight">
-            Fabric Guide
-          </h1>
+          <Headline as="h1" text="Fabric Guide" className="text-4xl sm:text-5xl font-medium tracking-tight" />
           <p className="text-sm text-[#4a4844] leading-relaxed">
             Every WE FIVE silhouette starts at the yarn level — matte, durable, breathable, and milled with high recycled content for lower environmental footprint.
           </p>

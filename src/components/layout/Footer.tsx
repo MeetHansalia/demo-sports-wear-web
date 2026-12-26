@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowRight, Check } from "lucide-react";
+import { motion } from "motion/react";
 import { WeFiveLogo } from "@/components/common/Logo";
 import { storefrontService } from "@/services/storefront.service";
 
@@ -45,8 +46,14 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#111111] text-white mt-auto">
-      <div className="wf-container py-16 lg:py-20">
+    <footer className="bg-[#070807] text-white mt-auto border-t border-[#ccff00]/20">
+      <motion.div
+        className="wf-container py-16 lg:py-20"
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 pb-14 border-b border-white/12">
           {/* Brand + Newsletter */}
           <div className="lg:col-span-4 space-y-6">
@@ -150,7 +157,7 @@ export function Footer() {
           <p>© 2026 WE FIVE Sportswear. All rights reserved.</p>
           <p className="tracking-[0.14em] uppercase">Mumbai · London · Tokyo</p>
         </div>
-      </div>
+      </motion.div>
     </footer>
   );
 }

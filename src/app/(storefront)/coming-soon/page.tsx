@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 
 export const metadata: Metadata = {
   title: "Coming Soon · Drop 05",
@@ -20,9 +21,7 @@ export default function ComingSoonPage() {
 
       <div className="wf-container relative z-10 py-20 max-w-2xl">
         <p className="wf-kicker text-white/70">Archive Release · Drop 05</p>
-        <h1 className="text-4xl sm:text-6xl font-medium tracking-tight mt-3 leading-[1.05]">
-          Monolith Winter System
-        </h1>
+        <Headline as="h1" text="Monolith Winter System" className="text-4xl sm:text-6xl font-medium tracking-tight mt-3 leading-[1.05]" />
         <p className="font-editorial italic text-2xl text-white/85 mt-3">
           Coming January 2027.
         </p>

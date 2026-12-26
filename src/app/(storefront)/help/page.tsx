@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, HelpCircle, Package, RefreshCw, Ruler, ShieldCheck, Truck } from "lucide-react";
+import { Headline } from "@/components/fx/Headline";
 
 export const metadata: Metadata = {
   title: "Help Centre",
@@ -22,9 +23,7 @@ export default function HelpCentrePage() {
     <div className="wf-container py-14 lg:py-20 space-y-12">
       <div className="text-center max-w-2xl mx-auto">
         <p className="wf-kicker text-[#6b6862]">Client Care</p>
-        <h1 className="text-4xl sm:text-5xl font-medium tracking-tight mt-2">
-          Help Centre
-        </h1>
+        <Headline as="h1" text="Help Centre" className="text-4xl sm:text-5xl font-medium tracking-tight mt-2" />
         <p className="text-sm text-[#6b6862] mt-3">
           Everything you need for orders, sizing, fabric care, and membership privileges.
         </p>

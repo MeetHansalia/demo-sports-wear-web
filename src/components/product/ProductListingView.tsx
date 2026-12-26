@@ -8,6 +8,10 @@ import { Button } from "@/components/common/Button";
 import { SkeletonCard } from "@/components/common/SkeletonCard";
 import { ProductCard } from "@/components/product/ProductCard";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
+import { AutoGrid } from "@/components/fx/AutoGrid";
+import { FilterStagger } from "@/components/fx/FilterStagger";
+import { Headline } from "@/components/fx/Headline";
+import { TiltCard } from "@/components/fx/TiltCard";
 import { productsService } from "@/services/products.service";
 import type {
   AvailableFilterOptions,
@@ -363,9 +367,7 @@ export function ProductListingView({
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
           <div className="wf-container relative z-10 h-full flex flex-col justify-end pb-10 sm:pb-12 text-white">
             <p className="wf-kicker text-white/75 mb-2">WE FIVE Archive</p>
-            <h1 className="text-3xl sm:text-5xl font-medium tracking-tight">
-              {title}
-            </h1>
+            <Headline as="h1" text={title} className="text-3xl sm:text-5xl font-medium tracking-tight" />
             {subtitle && (
               <p className="text-xs sm:text-sm text-white/80 max-w-xl mt-2.5 leading-relaxed">
                 {subtitle}
@@ -377,9 +379,11 @@ export function ProductListingView({
         <section className="border-b border-[#e5e2dc] bg-[#f7f6f3]">
           <div className="wf-container py-10 sm:py-14">
             <p className="wf-kicker text-[#6b6862] mb-2">WE FIVE Collection</p>
-            <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#111111]">
-              {title}
-            </h1>
+            <Headline
+              as="h1"
+              text={title}
+              className="text-3xl sm:text-4xl font-medium tracking-tight text-[#111111]"
+            />
             {subtitle && (
               <p className="text-xs sm:text-sm text-[#6b6862] max-w-xl mt-2 leading-relaxed">
                 {subtitle}
@@ -436,7 +440,7 @@ export function ProductListingView({
       <div className="wf-container py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block lg:col-span-3 xl:col-span-2.5 pr-4 border-r border-[#f0ede8]">
-          {renderFilterSidebar()}
+          <FilterStagger>{renderFilterSidebar()}</FilterStagger>
         </aside>
 
         {/* Product Grid */}
@@ -491,15 +495,16 @@ export function ProductListingView({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-10 sm:gap-x-6">
+              <AutoGrid className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-10 sm:gap-x-6">
                 {products.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onQuickView={setQuickViewProduct}
-                  />
+                  <TiltCard key={product.id}>
+                    <ProductCard
+                      product={product}
+                      onQuickView={setQuickViewProduct}
+                    />
+                  </TiltCard>
                 ))}
-              </div>
+              </AutoGrid>
 
               {totalPages > 1 && (
                 <div className="mt-14 flex items-center justify-center gap-2">
@@ -602,7 +607,7 @@ function FilterGroup({
 }) {
   const [open, setOpen] = useState(true);
   return (
-    <div className="border-b border-[#eeece7] pb-5">
+    <div className="border-b border-[#eeece7] pb-5" data-fx-filter="">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

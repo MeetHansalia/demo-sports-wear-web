@@ -4,6 +4,7 @@ import React, { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { useToast } from "@/contexts/ToastContext";
 import { ordersService } from "@/services/orders.service";
 import type { GarmentSize } from "@/types/api";
@@ -41,9 +42,7 @@ function ReturnsInner() {
     <div className="wf-container py-12 lg:py-16 max-w-2xl mx-auto">
       <div className="border-b border-[#e5e2dc] pb-6 mb-8">
         <p className="wf-kicker text-[#6b6862]">30-Day Guarantee</p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight mt-1">
-          Returns & Exchanges
-        </h1>
+        <Headline as="h1" text="Returns & Exchanges" className="text-3xl sm:text-4xl font-medium tracking-tight mt-1" />
         <p className="text-xs text-[#6b6862] mt-2">
           Size exchanges are prioritized and complimentary within 30 days of delivery.
         </p>

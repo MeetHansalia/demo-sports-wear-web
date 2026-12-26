@@ -7,6 +7,9 @@ import { Button } from "@/components/common/Button";
 import { SkeletonCard } from "@/components/common/SkeletonCard";
 import { ProductCard } from "@/components/product/ProductCard";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
+import { AutoGrid } from "@/components/fx/AutoGrid";
+import { Headline } from "@/components/fx/Headline";
+import { TiltCard } from "@/components/fx/TiltCard";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { productsService } from "@/services/products.service";
 import type { Product } from "@/types/api";
@@ -32,9 +35,11 @@ export default function WishlistPage() {
       <div className="border-b border-[#e5e2dc] pb-6 mb-10 flex items-end justify-between gap-4">
         <div>
           <p className="wf-kicker text-[#6b6862]">Saved Pieces</p>
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight mt-1">
-            Wishlist ({wishlistIds.length})
-          </h1>
+          <Headline
+            as="h1"
+            text={`Wishlist (${wishlistIds.length})`}
+            className="text-3xl sm:text-4xl font-medium tracking-tight mt-1"
+          />
         </div>
         <Link href="/shop" className="text-[11px] font-semibold uppercase tracking-[0.16em] hover:underline">
           Continue Shopping
@@ -59,15 +64,16 @@ export default function WishlistPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6">
+        <AutoGrid className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6">
           {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onQuickView={setQuickViewProduct}
-            />
+            <TiltCard key={product.id}>
+              <ProductCard
+                product={product}
+                onQuickView={setQuickViewProduct}
+              />
+            </TiltCard>
           ))}
-        </div>
+        </AutoGrid>
       )}
 
       <QuickViewModal

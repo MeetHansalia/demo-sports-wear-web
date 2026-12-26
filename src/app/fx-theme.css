@@ -1,0 +1,302 @@
+/* Athlete of 2050 visual layer. Remove this file and the html.fx-2050 class to revert. */
+
+html.fx-2050 {
+  --wf-bg: #070807;
+  --wf-surface: #101210;
+  --wf-surface-muted: #171a16;
+  --wf-ink: #f3f4ee;
+  --wf-ink-secondary: #d7dccf;
+  --wf-muted: #9aa394;
+  --wf-subtle: #8b9086;
+  --wf-border: rgba(204, 255, 0, 0.16);
+  --wf-border-strong: rgba(62, 224, 255, 0.28);
+  --wf-volt: #ccff00;
+  --wf-cyan: #3ee0ff;
+  --wf-chrome: #d7dde6;
+  --background: #070807;
+  --foreground: #f3f4ee;
+  color-scheme: dark;
+}
+
+html.fx-2050 body {
+  background-color: #070807;
+  background-image:
+    linear-gradient(180deg, rgba(7, 8, 7, 0.2), rgba(7, 8, 7, 0.88)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.015) 0 2px,
+      transparent 2px 7px
+    );
+  color: #f3f4ee;
+}
+
+html.fx-2050 ::selection {
+  background-color: #ccff00;
+  color: #070807;
+}
+
+html.fx-2050 ::-webkit-scrollbar-thumb {
+  background: #3a4036;
+}
+
+html.fx-2050 ::-webkit-scrollbar-thumb:hover {
+  background: #ccff00;
+}
+
+html.fx-2050 .fx-shell-content {
+  position: relative;
+  z-index: 1;
+}
+
+html.fx-2050 .fx-grid,
+html.fx-2050 .fx-volume,
+html.fx-2050 .fx-particles,
+html.fx-2050 .fx-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+}
+
+html.fx-2050 .fx-grid {
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(204, 255, 0, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(62, 224, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
+}
+
+html.fx-2050 .fx-volume {
+  z-index: 0;
+  overflow: hidden;
+}
+
+html.fx-2050 .fx-volume-beam {
+  position: absolute;
+  width: 42vw;
+  height: 140vh;
+  top: -20vh;
+  filter: blur(40px);
+  opacity: 0.18;
+  transform: rotate(18deg);
+}
+
+html.fx-2050 .fx-volume-beam-a {
+  left: -8vw;
+  background: linear-gradient(180deg, rgba(204, 255, 0, 0.55), transparent 70%);
+}
+
+html.fx-2050 .fx-volume-beam-b {
+  right: -10vw;
+  background: linear-gradient(180deg, rgba(62, 224, 255, 0.45), transparent 72%);
+}
+
+html.fx-2050 .fx-particles {
+  z-index: 0;
+}
+
+html.fx-2050 .fx-grain {
+  z-index: 40;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+html.fx-2050[data-fx-calm="true"] .fx-grain,
+html.fx-2050[data-fx-calm="true"] .fx-particles,
+html.fx-2050[data-fx-calm="true"] .fx-volume,
+html.fx-2050[data-fx-calm="true"] .fx-grid {
+  display: none;
+}
+
+html.fx-2050 .fx-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: #070807;
+}
+
+html.fx-2050 .fx-loader-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+html.fx-2050 .fx-loader-kicker {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ccff00;
+}
+
+html.fx-2050 .fx-loader-bar {
+  display: block;
+  width: 148px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ccff00, #3ee0ff, transparent);
+}
+
+html.fx-2050 .fx-placeholder {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed rgba(204, 255, 0, 0.45);
+  background: rgba(16, 18, 16, 0.86);
+  padding: 24px;
+  text-align: center;
+}
+
+html.fx-2050 .fx-placeholder-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ccff00;
+}
+
+html.fx-2050 .fx-placeholder-hint {
+  font-size: 12px;
+  color: #9aa394;
+}
+
+html.fx-2050.fx-cursor-on,
+html.fx-2050.fx-cursor-on * {
+  cursor: none !important;
+}
+
+html.fx-2050 .fx-cursor-dot,
+html.fx-2050 .fx-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 130;
+  pointer-events: none;
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+
+html.fx-2050 .fx-cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: #ccff00;
+}
+
+html.fx-2050 .fx-cursor-ring {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(62, 224, 255, 0.8);
+}
+
+html.fx-2050 h1,
+html.fx-2050 h2,
+html.fx-2050 .fx-headline {
+  font-family: var(--font-condensed), "Arial Narrow", sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* Surface remap for existing hardcoded storefront colors */
+html.fx-2050 .bg-white,
+html.fx-2050 [class*="bg-white/"] {
+  background-color: rgba(11, 12, 11, 0.92) !important;
+}
+
+html.fx-2050 [class*="bg-[#faf9f7]"],
+html.fx-2050 [class*="bg-[#f7f6f3]"],
+html.fx-2050 [class*="bg-[#f7f4ef]"],
+html.fx-2050 [class*="bg-[#f7f5f1]"],
+html.fx-2050 [class*="bg-[#f6f4f0]"],
+html.fx-2050 [class*="bg-[#f5f3ef]"],
+html.fx-2050 [class*="bg-[#f4f1eb]"],
+html.fx-2050 [class*="bg-[#eeece7]"],
+html.fx-2050 [class*="bg-[#f2f0eb]"],
+html.fx-2050 [class*="bg-[#e8e5df]"],
+html.fx-2050 [class*="bg-[#f0ede8]"] {
+  background-color: #121411 !important;
+}
+
+html.fx-2050 [class*="text-[#111111]"],
+html.fx-2050 [class*="text-[#2c2b28]"],
+html.fx-2050 [class*="text-[#1c1b19]"],
+html.fx-2050 [class*="text-[#1d1c1a]"] {
+  color: #f3f4ee !important;
+}
+
+html.fx-2050 [class*="text-[#4a4844]"],
+html.fx-2050 [class*="text-[#3b312b]"] {
+  color: #c8cdc0 !important;
+}
+
+html.fx-2050 [class*="text-[#6b6862]"],
+html.fx-2050 [class*="text-[#99958e]"] {
+  color: #9aa394 !important;
+}
+
+html.fx-2050 [class*="border-[#e5e2dc]"],
+html.fx-2050 [class*="border-[#f0ede8]"],
+html.fx-2050 [class*="border-[#cfc9bf]"],
+html.fx-2050 [class*="border-[#cfcac2]"],
+html.fx-2050 [class*="border-[#c9c4bb]"],
+html.fx-2050 [class*="border-[#d4cfc6]"],
+html.fx-2050 [class*="border-[#e4e0d8]"] {
+  border-color: rgba(204, 255, 0, 0.16) !important;
+}
+
+/* Size chips stay readable on both remapped and leftover light panels */
+html.fx-2050 button[class*="border-[#e5e2dc]"],
+html.fx-2050 button[class*="border-[#cfcac2]"] {
+  color: #f3f4ee !important;
+  background-color: #171a16 !important;
+  border-color: rgba(204, 255, 0, 0.42) !important;
+}
+
+html.fx-2050 [class*="border-[#111111]"] {
+  border-color: rgba(204, 255, 0, 0.55) !important;
+}
+
+html.fx-2050 [class*="hover:bg-[#f7f6f3]"]:hover,
+html.fx-2050 [class*="hover:bg-[#eeece7]"]:hover {
+  background-color: #1b1e19 !important;
+}
+
+html.fx-2050 [class*="hover:text-[#111111]"]:hover,
+html.fx-2050 [class*="hover:border-[#111111]"]:hover {
+  color: #ccff00 !important;
+  border-color: #ccff00 !important;
+}
+
+html.fx-2050 input,
+html.fx-2050 textarea,
+html.fx-2050 select {
+  color: #f3f4ee;
+  background-color: #101210;
+}
+
+html.fx-2050 input:focus,
+html.fx-2050 textarea:focus,
+html.fx-2050 select:focus {
+  outline: none;
+  border-color: #ccff00 !important;
+  box-shadow: 0 0 0 1px #ccff00, 0 0 18px rgba(62, 224, 255, 0.22);
+}
+
+html.fx-2050 .fx-panel {
+  background: rgba(16, 18, 16, 0.72);
+  border: 1px solid rgba(204, 255, 0, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(62, 224, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.fx-2050 .fx-grain,
+  html.fx-2050 .fx-particles,
+  html.fx-2050 .fx-volume-beam,
+  html.fx-2050 .fx-loader-bar {
+    animation: none !important;
+  }
+}

@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Check } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { accountService } from "@/services/account.service";
 
 const schema = z.object({
@@ -37,9 +38,7 @@ export default function ForgotPasswordPage() {
     <div className="wf-container py-16 lg:py-24 max-w-md mx-auto">
       <div className="text-center mb-8">
         <p className="wf-kicker text-[#6b6862]">Account Recovery</p>
-        <h1 className="text-3xl font-medium tracking-tight mt-1.5">
-          Reset Password
-        </h1>
+        <Headline as="h1" text="Reset Password" className="text-3xl font-medium tracking-tight mt-1.5" />
         <p className="text-xs text-[#6b6862] mt-2">
           Enter the email associated with your WE FIVE account.
         </p>

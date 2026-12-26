@@ -228,7 +228,7 @@ export function CheckoutView() {
       <div className="border-b border-[#e5e2dc] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="wf-kicker text-[#6b6862]">Multi-Step Checkout</p>
-          <h1 className="text-3xl font-medium tracking-tight mt-1">
+          <h1 className="text-3xl font-medium tracking-tight mt-1 text-[#f3f4ee]">
             Complete Your Order
           </h1>
         </div>

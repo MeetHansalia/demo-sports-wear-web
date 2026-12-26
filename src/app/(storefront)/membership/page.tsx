@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 
 export const metadata: Metadata = {
   title: "Membership",
@@ -51,9 +52,7 @@ export default function MembershipPage() {
     <div className="wf-container py-14 lg:py-20 space-y-14">
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <p className="wf-kicker text-[#6b6862]">The Collective</p>
-        <h1 className="text-4xl sm:text-5xl font-medium tracking-tight">
-          WE FIVE Membership
-        </h1>
+        <Headline as="h1" text="WE FIVE Membership" className="text-4xl sm:text-5xl font-medium tracking-tight" />
         <p className="text-sm text-[#6b6862] leading-relaxed">
           Thoughtful privileges crafted for repeat training, travel, and studio rituals.
         </p>

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 
 export const metadata: Metadata = {
   title: "Loyalty Rewards",
@@ -13,9 +14,7 @@ export default function LoyaltyPage() {
     <div className="wf-container py-14 lg:py-20 space-y-14 max-w-4xl mx-auto">
       <div className="text-center space-y-3">
         <p className="wf-kicker text-[#6b6862]">Quiet Points</p>
-        <h1 className="text-4xl sm:text-5xl font-medium tracking-tight">
-          Loyalty Rewards
-        </h1>
+        <Headline as="h1" text="Loyalty Rewards" className="text-4xl sm:text-5xl font-medium tracking-tight" />
         <p className="text-sm text-[#6b6862] max-w-xl mx-auto">
           Earn points on every order, fit profile completion, and verified review. Redeem seamlessly at checkout.
         </p>

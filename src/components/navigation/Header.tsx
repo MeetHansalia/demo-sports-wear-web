@@ -102,7 +102,7 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
+      className={`sticky top-0 z-50 w-full transition-[background-color,border-color,box-shadow] duration-200 ${
         scrolled
           ? "bg-white/95 backdrop-blur-md border-b border-[#e5e2dc] shadow-[0_1px_12px_rgba(0,0,0,0.03)]"
           : "bg-white border-b border-[#e5e2dc]"
@@ -111,7 +111,11 @@ export function Header() {
     >
       <AnnouncementBar />
 
-      <div className="wf-container h-16 lg:h-[70px] flex items-center justify-between gap-4">
+      <div
+        className={`wf-container flex items-center justify-between gap-4 transition-[height] duration-200 ${
+          scrolled ? "h-12 lg:h-14" : "h-16 lg:h-[70px]"
+        }`}
+      >
         {/* Left: Mobile toggle + Logo */}
         <div className="flex items-center gap-3">
           <button
@@ -155,7 +159,7 @@ export function Header() {
                 {activeMega === item.key && (
                   <motion.span
                     layoutId="nav-underline"
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#111111]"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#ccff00]"
                   />
                 )}
               </Link>
@@ -243,7 +247,7 @@ export function Header() {
             transition={{ duration: 0.18, ease: "easeOut" }}
             onMouseEnter={() => handleMegaEnter(currentMega.key)}
             onMouseLeave={handleMegaLeave}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-[#e5e2dc] shadow-[0_24px_48px_rgba(0,0,0,0.08)]"
+            className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-[#e5e2dc] shadow-[0_24px_48px_rgba(0,0,0,0.08)] fx-panel"
           >
             <div className="wf-container py-10 grid grid-cols-12 gap-8">
               <div className="col-span-7 grid grid-cols-3 gap-8">

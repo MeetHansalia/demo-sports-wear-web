@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -34,7 +34,9 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
         respectReducedMotion: true,
       }}
     >
-      <LenisScrollSync />
+      <Suspense fallback={null}>
+        <LenisScrollSync />
+      </Suspense>
       {children}
     </ReactLenis>
   );

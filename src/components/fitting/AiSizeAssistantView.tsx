@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Headline } from "@/components/fx/Headline";
 import { useSearchParams } from "next/navigation";
 import {
   Camera,
@@ -499,9 +500,7 @@ export function AiSizeAssistantView() {
               <Sparkles className="w-3.5 h-3.5" />
               Server-Powered Visual Fit Guidance
             </p>
-            <h1 className="text-3xl sm:text-5xl font-medium tracking-tight mt-2">
-              AI Size Assistant
-            </h1>
+            <Headline as="h1" text="AI Size Assistant" className="text-3xl sm:text-5xl font-medium tracking-tight mt-2" />
             <p className="text-xs sm:text-sm text-[#6b6862] max-w-2xl mt-2.5 leading-relaxed">
               Enter your body measurements and preferred fit. We send them directly to our fitting API to compare shoulders, chest, waist, and hips against garment spec tables — with zero guesswork.
             </p>

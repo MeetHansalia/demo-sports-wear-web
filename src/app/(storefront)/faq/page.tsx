@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { Headline } from "@/components/fx/Headline";
 import { storefrontService } from "@/services/storefront.service";
 import type { FaqItem } from "@/types/api";
 import { cn } from "@/utils/format";
@@ -26,9 +27,7 @@ export default function FaqPage() {
     <div className="wf-container py-14 lg:py-20 max-w-3xl mx-auto">
       <div className="text-center mb-10">
         <p className="wf-kicker text-[#6b6862]">Support</p>
-        <h1 className="text-3xl sm:text-5xl font-medium tracking-tight mt-2">
-          Frequently Asked Questions
-        </h1>
+        <Headline as="h1" text="Frequently Asked Questions" className="text-3xl sm:text-5xl font-medium tracking-tight mt-2" />
       </div>
 
       <div className="flex flex-wrap justify-center gap-2 mb-8">

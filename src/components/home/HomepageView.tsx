@@ -26,6 +26,11 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { LookScrollSection } from "@/components/home/LookScrollSection";
 import { SeasonCarousel } from "@/components/home/SeasonCarousel";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
+import { BrandMarquee } from "@/components/fx/BrandMarquee";
+import { Headline } from "@/components/fx/Headline";
+import { HeroStage } from "@/components/fx/HeroStage";
+import { HorizontalArrivals } from "@/components/fx/HorizontalArrivals";
+import { StatValue } from "@/components/fx/StatValue";
 import { useToast } from "@/contexts/ToastContext";
 import { storefrontService } from "@/services/storefront.service";
 import type { HomepagePayload, Product } from "@/types/api";
@@ -145,6 +150,9 @@ export function HomepageView() {
       {/* Season collection carousel */}
       <SeasonCarousel />
 
+      <HeroStage />
+      <BrandMarquee />
+
       {/* 2. Featured Collections
       <section className="wf-container py-20 lg:py-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -205,9 +213,10 @@ export function HomepageView() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p className="wf-kicker text-[#6b6862]">Just Landed</p>
-              <h2 className="text-2xl sm:text-4xl font-medium tracking-tight mt-1.5">
-                New Arrivals
-              </h2>
+              <Headline
+                text="New Arrivals"
+                className="text-2xl sm:text-4xl font-medium tracking-tight mt-1.5"
+              />
             </div>
             <Link
               href="/shop?sort=newest"
@@ -216,15 +225,16 @@ export function HomepageView() {
               View New Drop <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6">
+          <HorizontalArrivals>
             {data.newArrivals.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onQuickView={setQuickViewProduct}
-              />
+              <div key={product.id} className="w-[220px] sm:w-[260px] shrink-0 snap-start">
+                <ProductCard
+                  product={product}
+                  onQuickView={setQuickViewProduct}
+                />
+              </div>
             ))}
-          </div>
+          </HorizontalArrivals>
         </div>
       </section>
 
@@ -440,9 +450,10 @@ export function HomepageView() {
               <Sparkles className="w-3.5 h-3.5" />
               Visual Fit Guidance
             </span>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight">
-              Tailored precision before your first wear.
-            </h2>
+            <Headline
+              text="Tailored precision before your first wear."
+              className="text-3xl sm:text-4xl font-medium tracking-tight"
+            />
             <p className="text-sm text-[#4a4844] leading-relaxed max-w-xl">
               Compare shoulder, chest, waist, and hip ease dynamically across every size using our interactive SVG body illustration powered by garment-level API specs.
             </p>
@@ -493,9 +504,10 @@ export function HomepageView() {
           </div>
           <div className="lg:col-span-7 space-y-6">
             <p className="wf-kicker text-[#6b6862]">{data.brandStory.kicker}</p>
-            <h2 className="text-3xl sm:text-5xl font-medium tracking-tight leading-[1.08]">
-              {data.brandStory.title}
-            </h2>
+            <Headline
+              text={data.brandStory.title}
+              className="text-3xl sm:text-5xl font-medium tracking-tight leading-[1.08]"
+            />
             <p className="font-editorial italic text-2xl text-[#3b312b]">
               &ldquo;Quiet Power Within.&rdquo;
             </p>
@@ -508,7 +520,7 @@ export function HomepageView() {
               {data.brandStory.stats.map((stat) => (
                 <div key={stat.label}>
                   <p className="text-2xl sm:text-3xl font-medium text-[#111111]">
-                    {stat.value}
+                    <StatValue value={stat.value} />
                   </p>
                   <p className="text-[11px] text-[#6b6862] mt-1">{stat.label}</p>
                 </div>
@@ -554,9 +566,10 @@ export function HomepageView() {
         <div className="wf-container py-20 lg:py-24">
           <div className="mb-10">
             <p className="wf-kicker text-[#6b6862]">Field Notes</p>
-            <h2 className="text-2xl sm:text-4xl font-medium tracking-tight mt-1.5">
-              Worn by Athletes & Architects
-            </h2>
+            <Headline
+              text="Worn by Athletes & Architects"
+              className="text-2xl sm:text-4xl font-medium tracking-tight mt-1.5"
+            />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {data.testimonials.map((t) => (
@@ -636,9 +649,10 @@ export function HomepageView() {
       <section className="border-t border-[#e5e2dc] bg-[#f7f6f3]">
         <div className="wf-container py-16 lg:py-20 text-center max-w-2xl mx-auto">
           <p className="wf-kicker text-[#6b6862]">Private Access</p>
-          <h2 className="text-2xl sm:text-4xl font-medium tracking-tight mt-2">
-            Receive 10% off your first uniform.
-          </h2>
+          <Headline
+            text="Receive 10% off your first uniform."
+            className="text-2xl sm:text-4xl font-medium tracking-tight mt-2"
+          />
           <p className="text-xs sm:text-sm text-[#6b6862] mt-3 leading-relaxed">
             Early invitations to archive releases, fabric research dispatches, and studio gatherings. Use code <span className="font-semibold text-[#111111]">QUIET10</span> at checkout.
           </p>

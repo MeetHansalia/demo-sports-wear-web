@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, Circle, Package } from "lucide-react";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { ordersService } from "@/services/orders.service";
 import type { OrderRecord } from "@/types/api";
 import { formatDate } from "@/utils/format";
@@ -36,9 +37,7 @@ function OrderTrackingInner() {
     <div className="wf-container py-12 lg:py-16 max-w-2xl mx-auto">
       <div className="text-center mb-10">
         <p className="wf-kicker text-[#6b6862]">Courier Telemetry</p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight mt-1.5">
-          Track Your Order
-        </h1>
+        <Headline as="h1" text="Track Your Order" className="text-3xl sm:text-4xl font-medium tracking-tight mt-1.5" />
         <p className="text-xs text-[#6b6862] mt-2">
           Enter your WE FIVE order number (sample: <code className="font-mono">WF-2026-1048</code>).
         </p>

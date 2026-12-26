@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/common/Button";
+import { Headline } from "@/components/fx/Headline";
 import { ordersService } from "@/services/orders.service";
 import type { OrderRecord } from "@/types/api";
 import { formatCurrency, formatDate } from "@/utils/format";
@@ -22,9 +23,7 @@ export default function OrderHistoryPage() {
     <div className="wf-container py-12 lg:py-16 max-w-4xl mx-auto">
       <div className="border-b border-[#e5e2dc] pb-6 mb-10">
         <p className="wf-kicker text-[#6b6862]">Account Archive</p>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight mt-1">
-          Order History
-        </h1>
+        <Headline as="h1" text="Order History" className="text-3xl sm:text-4xl font-medium tracking-tight mt-1" />
       </div>
 
       {loading ? (

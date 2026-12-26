@@ -25,11 +25,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
       primary:
-        "bg-[#111111] text-white border border-[#111111] hover:bg-[#2a2926] active:bg-black",
+        "bg-[#ccff00] text-[#070807] border border-[#ccff00] hover:bg-[#d8ff4d] active:bg-[#b8e600]",
       secondary:
         "bg-[#f7f6f3] text-[#111111] border border-[#e5e2dc] hover:bg-[#eeece7]",
       outline:
-        "bg-transparent text-[#111111] border border-[#111111] hover:bg-[#111111] hover:text-white",
+        "bg-transparent text-[#111111] border border-[#111111] hover:bg-[#ccff00] hover:text-[#070807] hover:border-[#ccff00]",
       ghost:
         "bg-transparent text-[#111111] border border-transparent hover:bg-[#f7f6f3]",
       light:

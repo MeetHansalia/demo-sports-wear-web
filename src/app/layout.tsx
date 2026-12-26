@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Barlow_Condensed, Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { StorefrontProviders } from "@/contexts/StorefrontProviders";
@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { PreviewModeBanner } from "@/components/common/PreviewModeBanner";
 import { InlineScript } from "@/components/common/InlineScript";
+import { FxMain, FxShell } from "@/components/fx";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -21,6 +22,13 @@ const cormorant = Cormorant_Garamond({
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
+  display: "swap",
+});
+
+const condensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-condensed",
   display: "swap",
 });
 
@@ -110,22 +118,26 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${cormorant.variable} antialiased`}
+      className={`${jakarta.variable} ${cormorant.variable} ${condensed.variable} fx-2050 antialiased`}
       suppressHydrationWarning
     >
       <head>
         <InlineScript html={STRIP_LOCATOR_TARGET_ATTRS} />
       </head>
       <body
-        className="min-h-screen flex flex-col bg-white text-[#111111] overflow-x-clip"
+        className="min-h-screen flex flex-col bg-[#070807] text-[#f3f4ee] overflow-x-clip"
         suppressHydrationWarning
       >
         <StorefrontProviders>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <CartDrawer />
-          <PreviewModeBanner />
+          <FxShell>
+            <Header />
+            <main className="flex-1">
+              <FxMain>{children}</FxMain>
+            </main>
+            <Footer />
+            <CartDrawer />
+            <PreviewModeBanner />
+          </FxShell>
         </StorefrontProviders>
       </body>
     </html>
