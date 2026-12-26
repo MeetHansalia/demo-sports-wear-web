@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { Minus, Plus, ShoppingBag, Tag, Trash2, X } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { useCart } from "@/contexts/CartContext";
@@ -26,6 +27,7 @@ export function CartDrawer() {
   const [couponInput, setCouponInput] = useState("");
   const [couponMsg, setCouponMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [applying, setApplying] = useState(false);
+  const [cartItemsRef] = useAutoAnimate();
 
   const remainingForFreeShipping = Math.max(
     0,
@@ -51,7 +53,7 @@ export function CartDrawer() {
   return (
     <AnimatePresence>
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-[95]" aria-modal="true" role="dialog" aria-label="Shopping Bag">
+        <div className="fixed inset-0 z-[95]" aria-modal="true" role="dialog" aria-label="Shopping Bag" data-lenis-prevent>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -103,7 +105,7 @@ export function CartDrawer() {
             )}
 
             {/* Items */}
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            <div ref={cartItemsRef} className="flex-1 overflow-y-auto px-6 py-5 space-y-5" data-lenis-prevent>
               {cart.items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <ShoppingBag className="w-10 h-10 text-[#cfc9bf] stroke-[1.2] mb-4" />

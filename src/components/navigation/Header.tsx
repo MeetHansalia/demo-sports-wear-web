@@ -312,6 +312,7 @@ export function Header() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
             className="absolute left-0 right-0 top-full bg-white border-b border-[#e5e2dc] shadow-2xl z-40"
+            data-lenis-prevent
           >
             <div className="wf-container py-6">
               <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-[#111111] pb-3">
@@ -417,7 +418,7 @@ export function Header() {
       {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-[90] lg:hidden">
+          <div className="fixed inset-0 z-[90] lg:hidden" data-lenis-prevent>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -443,7 +444,7 @@ export function Header() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
+              <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6" data-lenis-prevent>
                 <div className="space-y-1">
                   {[
                     { label: "Women's Collection", href: "/collections/women" },

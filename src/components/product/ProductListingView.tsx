@@ -542,7 +542,7 @@ export function ProductListingView({
       {/* Mobile Filter Drawer */}
       <AnimatePresence>
         {mobileFilterOpen && (
-          <div className="fixed inset-0 z-[92] lg:hidden">
+          <div className="fixed inset-0 z-[92] lg:hidden" data-lenis-prevent>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -569,7 +569,7 @@ export function ProductListingView({
                   <X className="w-4.5 h-4.5" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto px-5 py-6">
+              <div className="flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
                 {renderFilterSidebar()}
               </div>
               <div className="p-4 border-t border-[#e5e2dc] grid grid-cols-2 gap-2.5">

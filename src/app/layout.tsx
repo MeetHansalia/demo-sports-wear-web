@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import { StorefrontProviders } from "@/contexts/StorefrontProviders";
 import { Header } from "@/components/navigation/Header";

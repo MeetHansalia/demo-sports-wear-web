@@ -43,6 +43,7 @@ export function Modal({ open, onClose, title, size = "md", children }: ModalProp
           role="dialog"
           aria-modal="true"
           aria-label={title || "Dialog"}
+          data-lenis-prevent
         >
           <motion.div
             initial={{ opacity: 0 }}
@@ -61,6 +62,7 @@ export function Modal({ open, onClose, title, size = "md", children }: ModalProp
               "relative z-10 w-full max-h-[90vh] overflow-y-auto bg-white shadow-2xl border border-[#e5e2dc]",
               maxWidths[size],
             )}
+            data-lenis-prevent
           >
             <div className="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-6 py-4 bg-white/95 backdrop-blur border-b border-[#e5e2dc]">
               <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#111111]">
